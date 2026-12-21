@@ -1,57 +1,19 @@
-<?php
+<?php // It is part of https://github.com/armindeck/daamper
 
-/**************************************************************************/
-/*  Licencia de Uso No Transferible - daamper                             */
-/**************************************************************************/
-/*  Template.php                                                          */
-/**************************************************************************/
-/*                        This file is part of:                           */
-/*                              daamper                                   */
-/*                 https://github.com/armindeck/daamper                   */
-/**************************************************************************/
-/* Copyright (c) 2025 DBHS / daamper                                      */
-/*                                                                        */
-/* Se concede permiso, de forma gratuita, a cualquier persona para usar,  */
-/* modificar y ejecutar el código fuente de este software, incluyendo su  */
-/* uso en proyectos comerciales (como monetización por publicidad o       */
-/* donaciones).                                                           */
-/*                                                                        */
-/* Restricciones estrictas:                                               */
-/* - No está permitido vender, sublicenciar o distribuir el código        */
-/*   fuente —total o parcialmente— con fines de lucro.                    */
-/* - No está permitido convertir el código en privativo ni eliminar       */
-/*   esta licencia.                                                       */
-/* - No está permitido reclamar la autoría del código original.           */
-/*                                                                        */
-/* Uso permitido:                                                         */
-/* - Se permite modificar y usar el código con fines personales,          */
-/*   educativos y/o comerciales, siempre que no se venda.                 */
-/* - Se permite usar este software como base para otros proyectos,        */
-/*   siempre que esta licencia se mantenga.                               */
-/*                                                                        */
-/* El autor (DBHS / daamper) se reserva el derecho de modificar esta      */
-/* licencia en futuras versiones del software.                            */
-/*                                                                        */
-/* EL SOFTWARE SE ENTREGA "TAL CUAL", SIN GARANTÍAS DE NINGÚN TIPO,       */
-/* EXPRESAS O IMPLÍCITAS, INCLUYENDO, SIN LIMITACIÓN, GARANTÍAS DE        */
-/* COMERCIABILIDAD, IDONEIDAD PARA UN PROPÓSITO PARTICULAR Y NO           */
-/* INFRACCIÓN. EN NINGÚN CASO LOS AUTORES SERÁN RESPONSABLES POR          */
-/* RECLAMACIONES, DAÑOS U OTRAS RESPONSABILIDADES, YA SEA EN UNA ACCIÓN   */
-/* CONTRACTUAL, EXTRACONTRACTUAL O DE OTRO TIPO, DERIVADAS DE O EN        */
-/* CONEXIÓN CON EL SOFTWARE, SU USO O OTRO TIPO DE MANEJO.                */
-/**************************************************************************/
 use Core\Render;
 
-class Template extends Local {
+class Template {
 	public function __construct(
 		private array $template = [],
-		private array $core = []
-	){}
+		private array $web = []
+	){
+		$this->web = $web;
+	}
 		
-	private function getCommands(){ return Local::read("config/template-commands") ?? []; }
-	public function render(string $section = "", bool $show_view = false): void {
+	private function getCommands(){ return readJson("config/template-commands") ?? []; }
+	public function render(string $section = "", bool $show_view = false, bool $return_string = false): string {
 		$template = $this->template;
-
+		$r = "";
 		// Encontrar el contenedor main
 		if(!empty($template["cantidad_contenedores"])){
 			for ($i = 1; $i <= ($template["cantidad_contenedores"] ?? 1); $i++){
@@ -63,24 +25,25 @@ class Template extends Local {
 
 		// Si no se encuentra el contenedor main, mostrara la vista main
 		if (empty($template["cantidad_contenedores"]) || isset($_GET["view"]) || !isset($main_encontrado)) {
-			Daamper::views("main"); return;
+			return view("main", ["Web" => $this->web], $return_string);
 		}
 
 		// Cargar todo el contenido
 		for ($i = 1; $i <= ($template["cantidad_contenedores"] ?? 0); $i++){
 			if (empty($section)) {
-				$this->content($show_view, $i, $section);
+				$r .= $this->content($show_view, $i, $section, $return_string);
 			} else {
 				if (!empty($template["tipo_contenedor_{$i}"]) && $template["tipo_contenedor_{$i}"] == $section) {
-					$this->content($show_view, $i, $section);
-					return;
+					return $this->content($show_view, $i, $section, false);
 				}
 			}
 		}
+		return $r;
 	}
 
-	private function content(bool $show_view = false, int $parent, string $section = ""): void {
+	private function content(bool $show_view = false, int $parent, string $section = "", bool $return_string = false): string {
 		$template = $this->template;
+		$r = "";
 		if(!empty($template["tipo_contenedor_{$parent}"]) && $template["tipo_contenedor_{$parent}"] == "main" && empty($template["mostrar_contenedor_{$parent}"])){
 			$template["mostrar_contenedor_{$parent}"] = "on";
 		}
@@ -88,40 +51,43 @@ class Template extends Local {
 		if (!empty($template["mostrar_contenedor_{$parent}"])){
 			
 			// Mostrar contenedor de apertura
-			echo !empty($template["div_abrir_contenedor_{$parent}"]) ? $this->commands($template["div_abrir_contenedor_{$parent}"], $parent) : "";
+			$r .= !empty($template["div_abrir_contenedor_{$parent}"]) ? $this->commands($template["div_abrir_contenedor_{$parent}"], $parent) : "";
 			
 			// Mostrar contenedor con elementos
 			if (!empty($template["tipo_contenedor_{$parent}"]) && $template["tipo_contenedor_{$parent}"] == "main") {
-				Daamper::views("main");
+				$r .= view("main", ["Web" => $this->web], $return_string);
 			} elseif (!empty($section)) {
 				if(!empty($template["tipo_contenedor_{$parent}"]) && $template["tipo_contenedor_{$parent}"] == $section){
-					if ($show_view){ Daamper::views($template["tipo_contenedor_{$parent}"]); } else {
-						$this->elements($parent);
+					if ($show_view){ view($template["tipo_contenedor_{$parent}"], ["Web" => $this->web], $return_string); } else {
+						$r .= $this->elements($parent);
 					}
 				}
 			} else {
-				if ($show_view){ Daamper::views($template["tipo_contenedor_{$parent}"]); } else {
-					$this->elements($parent);
+				if ($show_view){ view($template["tipo_contenedor_{$parent}"], ["Web" => $this->web], $return_string); } else {
+					$r .= $this->elements($parent);
 				}
 			}
 
 			// Mostrar contenedor de cierre
-			echo !empty($template["div_cerrar_contenedor_{$parent}"]) ? $this->commands($template["div_cerrar_contenedor_{$parent}"], $parent) : "";
+			$r .= !empty($template["div_cerrar_contenedor_{$parent}"]) ? $this->commands($template["div_cerrar_contenedor_{$parent}"], $parent) : "";
 		}
+
+		return $r;
 	}
 
-	private function elements(int $parent): void {
+	private function elements(int $parent): string {
 		$template = $this->template;
+		$r = "";
 		if(!empty($template["cantidad_elementos_contenedor_{$parent}"])) {
 			for($i = 1; $i <= $template["cantidad_elementos_contenedor_{$parent}"]; $i++){
 				if(!empty($template["mostrar_elemento_{$i}_contenedor_{$parent}"])) {
 					
 					// Mostrar estilos css
-					echo !empty($template["estilos_campos_default_elemento_{$i}_contenedor_{$parent}"]) ?
+					$r .= !empty($template["estilos_campos_default_elemento_{$i}_contenedor_{$parent}"]) ?
 						"<style type=\"text/css\">\n{$template["estilos_campos_default_elemento_{$i}_contenedor_{$parent}"]}\n</style>" : "";
 					
 					// Abrir etiqueta, por defecto <div>
-					echo !empty($template["div_abrir_campos_default_elemento_{$i}_contenedor_{$parent}"]) &&
+					$r .= !empty($template["div_abrir_campos_default_elemento_{$i}_contenedor_{$parent}"]) &&
 						empty($template["ocultar_etiquetas_contenedor_campos_default_elemento_{$i}_contenedor_{$parent}"]) ?
 							$this->commands($template["div_abrir_campos_default_elemento_{$i}_contenedor_{$parent}"], $parent, $i)
 						: (empty($template["ocultar_etiquetas_contenedor_campos_default_elemento_{$i}_contenedor_{$parent}"]) ?
@@ -130,8 +96,8 @@ class Template extends Local {
 					// Mostrar titulo y contenido
 					foreach (["titulo", "contenido"] as $key => $value) {
 						if(!empty($template["{$value}_campos_default_elemento_{$i}_contenedor_{$parent}"])){
-							echo $value == "titulo" ? "<strong>" : "";
-							echo $this->commands(
+							$r .= $value == "titulo" ? "<strong>" : "";
+							$r .= $this->commands(
 								$value == "titulo" ? (
 									Language(
 										str_replace(
@@ -145,12 +111,12 @@ class Template extends Local {
 									$template["{$value}_campos_default_elemento_{$i}_contenedor_{$parent}"]
 								) : $template["{$value}_campos_default_elemento_{$i}_contenedor_{$parent}"],
 								$parent, $i);
-							echo $value == "titulo" ? "</strong><hr>" : "";
+							$r .= $value == "titulo" ? "</strong><hr>" : "";
 						}
 					}
 
 					// Cerrar etiqueta, por defecto </div>
-					echo !empty($template["div_cerrar_campos_default_elemento_{$i}_contenedor_{$parent}"]) &&
+					$r .= !empty($template["div_cerrar_campos_default_elemento_{$i}_contenedor_{$parent}"]) &&
 						empty($template["ocultar_etiquetas_contenedor_campos_default_elemento_{$i}_contenedor_{$parent}"]) ?
 							$this->commands($template["div_cerrar_campos_default_elemento_{$i}_contenedor_{$parent}"], $parent, $i)
 						: (empty($template["ocultar_etiquetas_contenedor_campos_default_elemento_{$i}_contenedor_{$parent}"]) ?
@@ -158,6 +124,7 @@ class Template extends Local {
 				}
 			}
 		}
+		return $r;
 	}
 
 	public function commands(string $string, $contenedor, $elemento = 1, $render = new Render): string {
@@ -194,7 +161,6 @@ class Template extends Local {
 
 	private function commandsReplace(string $comando, string $comando_valor, array|string $comando_atributos, int $contenedor, int $elemento, $render): string {
 		$commands = $this->getCommands();
-		$Core = $this->core;
 
 		$search = !empty($commands[$comando][$comando_valor]) ? $commands[$comando][$comando_valor] : "";
 		$type = !empty($search) ? explode(".", $search) : "";
@@ -210,15 +176,15 @@ class Template extends Local {
 			}
 
 			if (in_array($valor, ["input", "link"])) {
-				$comando_atributos["value"] = $Core["template"]["scr"][$comando_atributos["name"]] ?? "";
+				$comando_atributos["value"] = $this->web["template"]["scr"][$comando_atributos["name"]] ?? "";
 			}
 		}
 
 		$copy = function($config) {
-			$anio_published = !empty($config['ano_publicada']) && $config['ano_publicada'] != date("Y") ?
-					$config['ano_publicada'] . ' -' : "";
+			$anio_published = !empty($config['page_published']) && $config['page_published'] != date("Y") ?
+					$config['page_published'] . ' -' : "";
 
-			return "&copy; {$anio_published} ". date("Y") . ' ' . ($config['nombre_web'] ?? "") . '.';
+			return "&copy; {$anio_published} ". date("Y") . ' ' . ($config['page_name'] ?? "") . '.';
 		};
 
 		$iframe = function ($directorio, $comando_atributos) {
@@ -231,32 +197,33 @@ class Template extends Local {
 		};
 
 		if ($comando == 'View') {
-			if (file_exists($Core["directorio"] . Daamper::viewsPath($comando_valor))) {
-				Daamper::views($comando_valor);
+			$r = "";
+			if (file_exists($this->web["directorio"] . Daamper::viewsPath($comando_valor))) {
+				$r .= view($comando_valor, ["Web" => $this->web], true);
 			} else {
 				return "no se encontro la vista <strong>$comando_valor</strong>.";
 			}
-			return "<i hidden></i>";
+			return $r . "<i hidden></i>";
 		}
 
 		if(is_array($type) && $type[0] == "link"){
 			if($valor == "link" || $valor == "session" || $valor == "non_session" || $valor == "non_dashboard"){
-				$link_extruct = EnlaceExtructura($Core, ["template","scr"], ["name" => $comando_atributos["name"] ?? "", 'solo' => $comando_atributos['solo'] ?? "", 'class' => $comando_atributos['class'] ?? ""], isset($comando_atributos['contenedor']) ? $comando_atributos['contenedor'] : $contenedor, isset($comando_atributos['elemento']) ? $comando_atributos['elemento'] : $elemento);
+				$link_extruct = EnlaceExtructura($this->web, ["template","scr"], ["name" => $comando_atributos["name"] ?? "", 'solo' => $comando_atributos['solo'] ?? "", 'class' => $comando_atributos['class'] ?? ""], isset($comando_atributos['contenedor']) ? $comando_atributos['contenedor'] : $contenedor, isset($comando_atributos['elemento']) ? $comando_atributos['elemento'] : $elemento);
 			}
 			if($valor == "link_new" || $valor == "link_new_session" || $valor == "link_new_non_session" || $valor == "link_new_non_dashboard"){
-				$link_new = $render->linkRenderSearchAutomatic($comando_atributos["name"] ?? "", $Core["template"]["scr"] ?? [], ["container" => $comando_atributos['contenedor'] ?? $contenedor, "element" => $comando_atributos['elemento'] ?? $elemento, "Template" => $this, "directory" => $Core["directorio"], "unique" => $comando_atributos['unique'] ?? ""]);
+				$link_new = $render->linkRenderSearchAutomatic($comando_atributos["name"] ?? "", $this->web["template"]["scr"] ?? [], ["container" => $comando_atributos['contenedor'] ?? $contenedor, "element" => $comando_atributos['elemento'] ?? $elemento, "Template" => $this, "directory" => $this->web["directorio"], "unique" => $comando_atributos['unique'] ?? ""]);
 			}
 			if($valor == "link_new_all" || $valor == "link_new_all_session" || $valor == "link_new_all_non_session" || $valor == "link_new_all_non_dashboard"){
-				$link_new_all = $render->linkRenderSearchAutomaticAll($comando_atributos["name"] ?? "", $Core["template"]["scr"] ?? [], ["container" => $comando_atributos['contenedor'] ?? $contenedor, "element" => $comando_atributos['elemento'] ?? $elemento, "Template" => $this, "directory" => $Core["directorio"], "unique" => $comando_atributos['unique'] ?? ""]);
+				$link_new_all = $render->linkRenderSearchAutomaticAll($comando_atributos["name"] ?? "", $this->web["template"]["scr"] ?? [], ["container" => $comando_atributos['contenedor'] ?? $contenedor, "element" => $comando_atributos['elemento'] ?? $elemento, "Template" => $this, "directory" => $this->web["directorio"], "unique" => $comando_atributos['unique'] ?? ""]);
 			}
 		}
 
 		if(is_array($type) && $type[0] == "form"){
 			if($valor == "input_modal"){
-				$render_modalInputLinkSearchAutomatic = $render->modalInputLinkSearchAutomatic(null, $comando_atributos["name"] ?? "", $Core["template"]["scr"] ?? [], ["container" => $contenedor, "element" => $elemento]);
+				$render_modalInputLinkSearchAutomatic = $render->modalInputLinkSearchAutomatic(null, $comando_atributos["name"] ?? "", $this->web["template"]["scr"] ?? [], ["container" => $contenedor, "element" => $elemento]);
 			}
 			if($valor == "input_modal_quantity"){
-				$render_input_model_quantity = $render->modalInputLinkSearchAutomaticQuantity(null, $comando_atributos["name"] ?? "", $Core["template"]["scr"] ?? [], ["container" => $contenedor, "element" => $elemento]);
+				$render_input_model_quantity = $render->modalInputLinkSearchAutomaticQuantity(null, $comando_atributos["name"] ?? "", $this->web["template"]["scr"] ?? [], ["container" => $contenedor, "element" => $elemento]);
 			}
 		}
 
@@ -266,42 +233,43 @@ class Template extends Local {
 		return is_array($type) ? match ($type[0]) {
 			"info"   => match ($valor) {
 				"copyright_clasic"	=> Daamper::$projectInfo->render(),
+				"copyright_classic"	=> Daamper::$projectInfo->render(),
 				"developed_by"		=> Daamper::$projectInfo->developedBy(),
 				default				=> Daamper::$projectInfo->$valor ?? $noencontro($search)
 			},
-			"config" 				=> $Core["config"][$valor] ?? $noencontro($search),
+			"config" 				=> $this->web["config"][$valor] ?? $noencontro($search),
 			"other"					=> match ($valor) {
-				"copy"				=> $copy($Core["config"]),
-				"directory"			=> $Core["directorio"],
+				"copy"				=> $copy($this->web["config"]),
+				"directory"			=> $this->web["directorio"],
 				"base_image"		=> "assets/img/",
-				"directory_and_base_image"		=> $Core["directorio"] . "assets/img/",
-				"visits"			=> Local::read("other/visits")["total"] ?? 0,
+				"directory_and_base_image"		=> $this->web["directorio"] . "assets/img/",
+				"visits"			=> readJson("other/visits")["total"] ?? 0,
 				"element_content"	=> "_elemento_{$elemento}_contenedor_{$contenedor}" ?? "",
 				default				=> $noencontro($search)
 			},
 			"iframe" => match ($valor) {
-				"iframe"			=> $iframe($Core["directorio"], $comando_atributos),
-				"dbproject_pages_version" => '<iframe frameborder="0" width="100%" style="min-height: 250px;" src="https://dbproject.rf.gd/main_external.php?tema='.($_SESSION['tmp']['color'] ?? $Core["config"]["color"] ?? 'light').'&cantidad=7&background=none&contenido=daamper-actualizaciones&font-size=14px&max-width=100%"></iframe>',
+				"iframe"			=> $iframe($this->web["directorio"], $comando_atributos),
+				"dbproject_pages_version" => '<iframe frameborder="0" width="100%" style="min-height: 250px;" src="https://dbproject.rf.gd/main_external.php?tema='.($_SESSION['tmp']['color'] ?? $this->web["config"]["color"] ?? 'dark').'&cantidad=7&background=none&contenido=daamper-actualizaciones&font-size=14px&max-width=100%"></iframe>',
 				default				=> $noencontro($search),
 			},
 			"link" => match ($valor) {
 				"link"				=> $link_extruct ?? "",
 				"session"			=> !empty($_SESSION["id"]) ? ($link_extruct ?? "") : "",
 				"non_session"		=> empty($_SESSION["id"]) ? ($link_extruct ?? "") : "",
-				"non_dashboard"		=> $Core['ruta_completa'] != '../admin/admin.php' ? ($link_extruct ?? "") : "",
+				"non_dashboard"		=> $this->web['ruta_completa'] != './admin.php' ? ($link_extruct ?? "") : "",
 				"link_new"			=> $link_new ?? "",
 				"link_new_session"			=> !empty($_SESSION["id"]) ? ($link_new ?? "") : "",
 				"link_new_non_session"		=> empty($_SESSION["id"]) ? ($link_new ?? "") : "",
-				"link_new_non_dashboard"	=> $Core['ruta_completa'] != '../admin/admin.php' ? ($link_new ?? "") : "",
+				"link_new_non_dashboard"	=> $this->web['ruta_completa'] != './admin.php' ? ($link_new ?? "") : "",
 				"link_new_all"		=> $link_new_all ?? "",
 				"link_new_all_session"			=> !empty($_SESSION["id"]) ? ($link_new_all ?? "") : "",
 				"link_new_all_non_session"		=> empty($_SESSION["id"]) ? ($link_new_all ?? "") : "",
-				"link_new_all_non_dashboard"	=> $Core['ruta_completa'] != '../admin/admin.php' ? ($link_new_all ?? "") : "",
+				"link_new_all_non_dashboard"	=> $this->web['ruta_completa'] != './admin.php' ? ($link_new_all ?? "") : "",
 				default				=> $noencontro($search)
 			},
 			"form" => match ($valor) {
 				"input"				=> pInput($comando_atributos),
-				"link"				=> pInputEnlace($Core, ["template","scr"], ["name" => $comando_atributos["name"]], $contenedor, $elemento),
+				"link"				=> pInputEnlace($this->web, ["template","scr"], ["name" => $comando_atributos["name"]], $contenedor, $elemento),
 				"input_modal"		=> $render_modalInputLinkSearchAutomatic ?? "",
 				"input_modal_quantity"		=>  $render_input_model_quantity ?? "",
 				default				=> $noencontro($search)
