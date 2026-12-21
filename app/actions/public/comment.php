@@ -27,9 +27,9 @@ if (!file_exists($get['ruta_completa'])) {
     header("Location: {$Web['directorio']}error{$Web['phpex']}?e=".Language("do-not-modify-hidden-fields", "alert"));
 }
 
-# SUMA
-if (Daamper::$scripts->SimpleToken($_POST['resultado']) !== $_POST['resultado_verificar']) {
-    SendAlert::warning(Language("incorrect-sum", "alert"), $get['ruta_php']);
+$captcha = new Captcha(Config::$captcha["public"] ?? "", Config::$captcha["private"] ?? "");
+if(!verify_captcha($captcha)){
+	SendAlert::error(Language('captcha-failed'), $get['ruta_php']);
 }
 
 if(!isset($_POST['new-token'])){
