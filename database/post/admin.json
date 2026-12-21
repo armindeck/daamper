@@ -2,8 +2,8 @@
     "ACR": {
         "creador": "normal",
         "pubo": "publicacion",
-        "db_archivo": "admin-admin.json",
-        "db_ruta": "admin\/admin.php",
+        "db_archivo": "admin.json",
+        "db_ruta": "admin.php",
         "fecha_publicado": "25\/05\/2025 - 1:36am",
         "fecha_modificado": "25\/05\/2025 - 3:34pm",
         "id_publicador": 1,
@@ -21,8 +21,8 @@
         "tipo": "",
         "miniatura": "assets\/img\/miniatura.png",
         "miniatura_url": "",
-        "ruta": "admin\/",
+        "ruta": "",
         "archivo": "admin.php",
-        "directorio": "..\/"
+        "directorio": ".\/"
     }
 }
