@@ -41,7 +41,7 @@
 /* CONEXIÓN CON EL SOFTWARE, SU USO O OTRO TIPO DE MANEJO.                */
 /**************************************************************************/
 
-require RAIZ . "app/actions/admin/content/global/creators/script/anime_entrada.php";
+require RAIZ . "app/global/admin/creators/lists.php";
 
 $return .= $fields["title"] . "<small>" . Language("markdown-is-supported") . "</small>";
 
@@ -49,7 +49,7 @@ $return .= pTextarea(['name'=>'sinopsis','placeholder'=>Language(['synopsis']),'
 
 $categories_list = "";
 foreach ($lista_categorias as $key => $value) {
-	$categories_list .= pCheckboxBoton(['name' => $key, 'id'=> "input-check-".Daamper::$scripts->archivoAceptado($value), 'texto'=>$value]);
+	$categories_list .= pCheckboxBoton(['name' => $key, 'id'=> "input-check-".filenameAccepted($value), 'texto'=>$value]);
 }
 
 $text_categories = Language('categories');
