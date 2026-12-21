@@ -1,50 +1,25 @@
-<?php
-$data = Daamper::$data->Config();
-$formAds = function ($section, $allData, $input, $render) use ($Web) {
-	$data = $allData[$section] ?? [];
+<?php // It is part of https://github.com/armindeck/daamper
 
+$data = Config::$scripts;
+$formScripts = function ($section, $data, $input, $render) use ($Web) {
 	$content = "<div class=\"flex flex-column gap-12 flex-1\">";
+	$content .= $input->Textarea([
+		"title" => Language("scripts") ?? Language("scripts"),
+		"placeholder" => Language("scripts-for-google-analytics-google-fonts-google-adsense") . ", " . Language("font-awesome-scripts") . ", " . Language("use-freely"),
+		"name" => "content",
+		"value" => $data["content"],
+		"rows" => 25
+	]);
 
-	foreach ([
-		["title" => "Google", "placeholder" => "scripts-for-google-analytics-google-fonts-google-adsense", "name" => "google_scripts"],
-		["title" => "Font Awesome", "placeholder" => "font-awesome-scripts", "name" => "font_awesome_scripts"],
-		["title" => "others", "placeholder" => "use-freely", "name" => "other_scripts"],
-	] as $key => $value) {
-		// Textarea scripts
-		$content .= $input->labelTextarea([
-			"label_content" => Language($value["title"]) ?? $value["title"],
-			"label_class" => "flex flex-between items-center flex-column-mobil",
-			"title" => Language($value["title"]) ?? $value["title"],
-			"placeholder" => Language($value["placeholder"]) ?? $value["placeholder"],
-			"name" => $value["name"],
-			"value" => $data[$value["name"]] ?? "",
-			"rows" => 8
-		]);
-	}
-
-	// Text show
-	$content .= "<hr><strong>" . Language("enable") . ":</strong>";
-
-	foreach ([
-		["title" => "Google", "name" => "show_google_scripts"],
-		["title" => "Font Awesome", "name" => "show_font_awesome_scripts"],
-		["title" => "others", "name" => "show_other_scripts"],
-	] as $key => $value) {
-		// Input enable
-		$content .= $input->labelSelect([
-			"label_content" => Language($value["title"]) ?? $value["title"],
-			"label_class" => "flex flex-between items-center flex-column-mobil",
-			"title" => Language($value["title"]) ?? $value["title"],
-			"name" => $value["name"],
-			"selected" => !empty($data[$value["name"]]) ? 1 : 0,
-			"option" => [
-				"" => Language("no"),
-				1 => Language("yes"),
-			],
-		]);
-	}
-
-	$content .= "<hr>";
+	$content .= $input->Select([
+		"title" => Language("show-or-hide") ?? "show or hide",
+		"name" => "enable",
+		"selected" => !empty($data["enable"]) ? 1 : 0,
+		"option" => [
+			"" => Language("hide"),
+			1 => Language("show"),
+		],
+	]);
 
 	// Input submit
 	$content .= $input->submit([
@@ -52,11 +27,6 @@ $formAds = function ($section, $allData, $input, $render) use ($Web) {
 		"name" => "procesa_" . $section,
 		"value" => Language("update"),
 	]);
-
-	$content .= "<hr>";
-
-	// Scripts version
-	$content .= Daamper::$scripts->xv($section);
 
 	$content .= "</div>";
 
@@ -69,6 +39,6 @@ $formAds = function ($section, $allData, $input, $render) use ($Web) {
 	]);
 };
 ?>
-<form method="post" action="process/actions.php">
-	<?= $formAds("scripts", $data, $input, $render) ?>
+<form method="post" action="process/admin.php">
+	<?= $formScripts("scripts", $data, $input, $render) ?>
 </form>
