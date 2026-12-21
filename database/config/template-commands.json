@@ -48,9 +48,9 @@
     "CoreCopyrightClasic": "info.copyright_clasic",
     "CoreDevelopedBy": "info.developed_by",
     
-    "PageName": "config.nombre_web",
-    "PageLink": "config.enlace_web",
-    "PageYear": "config.ano_publicada",
+    "PageName": "config.page_name",
+    "PageLink": "config.page_link",
+    "PageYear": "config.page_published",
     "PageLanguage": "config.language",
     "PageTemplate": "config.template",
     "PageTheme": "config.theme",
