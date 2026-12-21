@@ -40,9 +40,9 @@
 /* CONTRACTUAL, EXTRACONTRACTUAL O DE OTRO TIPO, DERIVADAS DE O EN        */
 /* CONEXIÓN CON EL SOFTWARE, SU USO O OTRO TIPO DE MANEJO.                */
 /**************************************************************************/
-
-$lista_servidores['stream'] = Daamper::$data->Read('creator/default')['server']['streams'] ?? [];
-$lista_servidores['descarga'] = Daamper::$data->Read('creator/default')['server']['downloads'] ?? [];
+$servers = Model::Read('creator/default')['server'] ?? [];
+$lista_servidores['stream'] = $servers["streams"] ?? [];
+$lista_servidores['descarga'] = $servers['downloads'] ?? [];
 
 $anime_mirando['cantidad_servidor_stream'] = $_SESSION['tmpForm']['cantidad_servidor_stream'] ?? 1;
 $anime_mirando['cantidad_servidor_descarga'] = $_SESSION['tmpForm']['cantidad_servidor_descarga'] ?? 1;
