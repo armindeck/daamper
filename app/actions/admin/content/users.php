@@ -1,6 +1,7 @@
-<?php
+<?php // It is part of https://github.com/armindeck/daamper
+
 $lista = ["estado", "rol"];
-$usuarios = Daamper::$data->User();
+$usuarios = Model::User();
 $rol_permitido = [
 	"CEO Founder" => ["Usuario", "Editor", "Administrador", "CEO Founder"],
 	"Administrador" => ["Usuario", "Editor"]
@@ -38,7 +39,7 @@ foreach ($usuarios as $id => $datos) {
 					}
 				}
 				if($pasa){
-					$usuarios[$datos["id"]][$key] = Daamper::$scripts->normalizar($_POST["$key-us-{$datos['id']}"]);
+					$usuarios[$datos["id"]][$key] = secureString($_POST["$key-us-{$datos['id']}"]);
 					if ($key == "estado"){
 						$usuarios[$datos["id"]][$key] = strtolower($usuarios[$datos["id"]][$key]);
 					}
@@ -50,20 +51,20 @@ foreach ($usuarios as $id => $datos) {
 
 function Historial($status = false) {
 	$file = RAIZ . "database/files/txt/history/users.txt";
-	if (!file_exists($file)) { file_put_contents($file, 'Generado: ' . Daamper::$scripts->fecha_hora()); }
+	if (!file_exists($file)) { file_put_contents($file, 'Generado: ' . datetime()); }
 	$leer = file_get_contents($file);
-	$guardar = Daamper::$scripts->fecha_hora() . ' ~ '.($status ? 'Modificado' : 'Fallo').' → ' . $_SESSION['id'];
+	$guardar = datetime() . ' ~ '.($status ? 'Modificado' : 'Fallo').' → ' . $_SESSION['id'];
 	file_put_contents($file, "$guardar\n$leer");
 }
 
-$confirmar = Daamper::$data->UpdateUser($usuarios);
+$confirmar = Model::UpdateUser($usuarios);
 
 if(!$confirmar){
 	Historial(false);
-	Daamper::$sendAlert->Error(Language('data-no-save'), "../admin.php?ap=$Apartado");
+	SendAlert::error(Language('data-no-save'), "../admin.php?ap=$Apartado");
 }
 
 Historial(true);
-Daamper::$sendAlert->Success(Language('data-save'), "../admin.php?ap=$Apartado");
+SendAlert::success(Language('data-save'), "../admin.php?ap=$Apartado");
 
 $DATOS_DEFAULT = false;
