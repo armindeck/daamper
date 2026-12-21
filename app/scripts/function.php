@@ -1,4 +1,5 @@
-<?php
+<?php // It is part of https://github.com/armindeck/daamper
+
 function Ruta($Tipo = null, $Ruta = null, $Contenido = null) {
 	if (is_string($Ruta)){ global $Web;
         # RUTA 100% ORIGINAL -> GET - POST
@@ -24,8 +25,8 @@ function FormComentario (string $string = null) { global $AX, $Web;
 		$mostrar = false;
 		if (
 			isset($AX[$key]) && !empty($AX[$key]) &&
-			$Web['ruta_completa'] !== '../../admin/process/creator.php'){ $mostrar = true; }
-		if ($Web['ruta_completa'] == '../admin/admin.php' && isset($_GET['ap']) && $_GET['ap'] == 'comments' && $string !== null) {
+			$Web['ruta_completa'] !== '../process/admin-creator.php'){ $mostrar = true; }
+		if ($Web['ruta_completa'] == './admin.php' && isset($_GET['ap']) && $_GET['ap'] == 'comments' && $string !== null) {
 			$mostrar = $value == "form-comentar" ? false : true;
 		}
 		if ($mostrar) {
@@ -58,7 +59,7 @@ function ImagenesACX($AC = [], $defecto = false, $lista = ['poster','poster_url'
 function ConfirmarImagen ($imagen, $AC = []) { global $Web;
 	if (!isset($AC[$imagen]) || empty($AC[$imagen])) { return false; }
 	if (substr($AC[$imagen], 0, 4) == 'http') { return $AC[$imagen]; }
-	return file_exists($Web['directorio'].$AC[$imagen]) ? $Web['config']['https_imagen'] . $AC[$imagen] : false;
+	return file_exists($Web['directorio'].$AC[$imagen]) ? $Web['directorio'] . $AC[$imagen] : false;
 }
 
 function AumentarJSON(array $leer, string $value, int $aumentar = 1){
