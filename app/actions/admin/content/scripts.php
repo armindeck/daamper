@@ -1,10 +1,9 @@
-<?php
-$LISTA_DATOS_POST_ESCAPE_CONVERT = ["google_scripts", "font_awesome_scripts", "other_scripts"];
+<?php // It is part of https://github.com/armindeck/daamper
+
+$LISTA_DATOS_POST_ESCAPE_CONVERT = ["content"];
 
 $LISTA_DATOS_POST = array_merge($LISTA_DATOS_POST_ESCAPE_CONVERT, [
-	"show_google_scripts",
-	"show_font_awesome_scripts",
-	"show_other_scripts",
+	"enable",
 ]);
 
 $DATOS_DEFAULT = true;
