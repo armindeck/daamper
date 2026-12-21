@@ -40,24 +40,24 @@
 /* CONEXIÓN CON EL SOFTWARE, SU USO O OTRO TIPO DE MANEJO.                */
 /**************************************************************************/
 ?>
-<form method="post" action="process/actions.php">
+<form method="post" action="process/admin.php">
 <?php $Apartado='template'; $template = $Web["template"] ?? [];
-$glob_templates = glob('../database/template/*.json');
+$glob_templates = glob(RAIZ.'database/template/*.json');
 $show_use_template = !empty($_GET['plantilla']) && file_exists("../database/template/{$_GET['plantilla']}") ? true : false;
+$render_templates_links = function () use ($glob_templates): string {
+	$content = "";
+	foreach ($glob_templates as $plantilla) {
+		if (substr(basename($plantilla), 0, 4) != 'scr-' && !in_array(basename($plantilla), ["template.json", "scr-template.json"])) {
+			$content .= '<a class="boton-2" href="?ap=template&plantilla='.basename($plantilla).'&accion=mostrar">'.str_replace([".php", ".json"], "", basename($plantilla)).'</a>';
+		}
+	}
+	return $content;
+};
 
 use Core\Render;
 $render = new Render;
 
-function newTemplate($template, $render, $glob_templates, $show_use_template){
-	$render_templates_links = function () use ($glob_templates): string {
-		$content = "";
-		foreach ($glob_templates as $plantilla) {
-			if (substr(basename($plantilla), 0, 4) != 'scr-' && !in_array(basename($plantilla), ["template.json", "scr-template.json"])) {
-				$content .= '<a class="boton-2" href="?ap=template&plantilla='.basename($plantilla).'&accion=mostrar">'.str_replace([".php", ".json"], "", basename($plantilla)).'</a>';
-			}
-		}
-		return $content;
-	};
+function newTemplate(array $template, object $render, array $glob_templates, bool $show_use_template, string $render_templates_links): void {
 
 	$render_template_file_and_quantity_container_and_restore = function() use ($template): string {
 		$content = "<nav class=\"flex gap-4\">";
@@ -72,7 +72,7 @@ function newTemplate($template, $render, $glob_templates, $show_use_template){
 	$render_use_template = function(): string {
 		$content = "<nav class=\"flex flex-between gap-4\">";
 		$content .= "<a href=\"#procesa_actualizar\" class=\"boton-2 boton-mini\"><i class=\"fas fa-hand-pointer\"></i> " . Language('use') . "</a>";
-		$content .= "<a class=\"boton boton-mini\" href=\"?ap=template&plantilla=" . (Daamper::$scripts->normalizar($_GET['plantilla'])) . "&accion=eliminar\"><i class=\"fas fa-trash\"></i> " . Language('delete') . "</a>";
+		$content .= "<a class=\"boton boton-mini\" href=\"?ap=template&plantilla=" . (secureString($_GET['plantilla'])) . "&accion=eliminar\"><i class=\"fas fa-trash\"></i> " . Language('delete') . "</a>";
 		$content .= "</nav>";
 		return $content;
 	};
@@ -308,200 +308,72 @@ function newTemplate($template, $render, $glob_templates, $show_use_template){
 		}
 	}
 	echo pInput(['type'=>'submit','class'=>'boton','id'=>'procesa_actualizar','name'=>"procesa_template",'value'=>!empty($show_use_template) ? Language('use') : Language('update')]);
-	echo '<div style="text-align: center; padding: 24px 8px;">';
-		echo Daamper::$scripts->xv("template");
-	echo '</div>';
 	echo "</div>";
 }
 
-function clasicTemplate($Apartado, $glob_templates, $render){ global $Web; $template = $Web["template"];
-
- $render_modal_show_fields = function(string $name, array $array, bool $is_element = false, bool $isset_fields_elements = false, array $array2 = []) use ($render): string {
-	$values = ["title", "content", "container", "styles", "commands", "scripts", "empty"];
-	$option = [];
-	foreach ($values as $value) {
-		$option[] = [
-			"title" => $value,
-			"value" => $value,
-			"name" => "{$name}[]",
-			"checked" => $is_element && $isset_fields_elements ? in_array($value, $array2) : in_array($value, $array)
-		];
-	}
-	return $render->modal([
-		"title" => "fields",
-		"id" => $name,
-		"option" => $option
+function tiny($input, $render, $data, $render_templates_links): string {
+	$content = "<div class=\"flex flex-column gap-8 flex-1\">";
+	$content .= "<input type='checkbox' name='save_tiny' checked hidden>";
+	$content .= $render->dropdown([
+		"id" => "form-template-links",
+		"title" => "templates",
+		"checked" => false,
+		"content" => $render_templates_links
 	]);
- };
 
- ?>
-	<section class="panel">
-		<section class="form" style="margin-bottom: 0;">
-			<section class="flex-between">
-				<strong><?= Language('template') ?></strong>
-				<section>
-					<?=
-					pCheckboxBotonActivoDesaptivo($Web, $Apartado, ['icono' => 'fas fa-sitemap', 'name' => 'cargar_scripts','texto-2'=>Language('scripts'),'title'=>Language('enable-or-disable-scripts')])
-					?>
-				</section>
-			</section>
-			<details>
-				<summary><?= Language("templates"); ?></summary>
-				<section>
-					<?php
-						foreach ($glob_templates as $plantilla) {
-							if (substr(basename($plantilla), 0, 4) != 'scr-' && !in_array(basename($plantilla), ["template.json", "scr-template.json"])) {
-								echo '<a class="boton-2" href="?ap=template&plantilla='.basename($plantilla).'&accion=mostrar">'.str_replace([".php", ".json"], "", basename($plantilla)).'</a>';
-							}
-						}
-					?>
-				</section>
-			</details>
-			<details>
-				<summary><?= Language('selected') ?></summary>
-				<section class="flex flex-column gap-4">
-					<div class="flex">
-						<?= pInput(['class' => "flex-1", 'placeholder'=>strtolower(Language('template')).'.php ('.Language('optional').')','title'=>Language('template'),'name'=>'archivo_plantilla','style'=>'width: 100%;','value'=>(isset($Web[$Apartado]['archivo_plantilla']) ? trim(htmlspecialchars($Web[$Apartado]['archivo_plantilla'])) : '')]); ?>
-						<?= pInput(['placeholder'=>'4','class'=>'form-campo-pequeno','title'=>Language('quantity'),'name'=>'cantidad_contenedores','label'=>false,'class_label'=>'flex-between','texto'=>Language('quantity'),'min'=> 0, 'max'=> 99,'type'=>'number','value'=>(isset($Web[$Apartado]['cantidad_contenedores']) ? trim(htmlspecialchars($Web[$Apartado]['cantidad_contenedores'])) : 0),'required' => true]); ?>
-					</div>
-					<hr>
-					<div>
-						<a class="boton-2 boton-mini" href="?ap=template&accion=restaurar"><i class="fas fa-history"></i> <?= Language('restore') ?></a>
-					</div>
-				</section>
-			</details>
-			<?php if (isset($_GET['plantilla']) && !empty($_GET['plantilla']) && file_exists("../database/template/{$_GET['plantilla']}")): ?>
-			<details open>
-				<summary><?= Language('use') ?></summary>
-				<section class="flex-between">
-					<a href="#procesa_actualizar" class="boton-2 boton-mini"><i class="fas fa-hand-pointer"></i> <?= Language('use') ?></a>
-					<a class="boton boton-mini" href="?ap=template&plantilla=<?= Daamper::$scripts->normalizar($_GET['plantilla']) ?>&accion=eliminar"><i class="fas fa-trash"></i> <?= Language('delete') ?></a>
-				</section>
-			</details>
-			<?php endif; ?>
-		</section>
-		<?php if(isset($Web[$Apartado]['cargar_scripts']) && empty($Web[$Apartado]['cargar_scripts']) &&
-			!file_exists($Web['directorio'].'app/actions/admin/content/src/template.php')): ?>
-			<section class="form" style="background-color: red; color: white;">
-				<p><?= Language('file-no-exists', 'global', ['value' => '<strong>src/template</strong>']) ?></p>
-			</section>
-		<?php endif; ?>
-	</section>
-	<?php if(isset($Web[$Apartado]['cantidad_contenedores']) && !empty($Web[$Apartado]['cantidad_contenedores'])):
-		for($i = 1; $i <= $Web[$Apartado]['cantidad_contenedores']; $i++): $Web[$Apartado]['contenedor'] = $i; ?>
-		<?php
-			$mcplec = "mostrar_campos_para_los_elementos_contenedor_{$i}";
-			//$template[$mcplec] = !isset($template[$mcplec]) ? "title,content,container,styles,commands,scripts,empty" : $template[$mcplec];
-			$mcplec_array = !empty($template[$mcplec]) ? explode(",", $template[$mcplec]) : [];
-		?>
-		<section class="panel" style="margin: 0px auto; align-content: center; gap: 4px; padding: 4px; flex-direction: column;">
-			<section class="form" style="margin-bottom: 0;">
-				<section class="flex-between">
-					<strong><?= (isset($Web[$Apartado]['nombre_contenedor_'.$i]) && !empty($Web[$Apartado]['nombre_contenedor_'.$i]) ? trim(htmlspecialchars($Web[$Apartado]['nombre_contenedor_'.$i])) : "Sección #$i") ?></strong>
-					<?= pCheckboxBotonActivoDesaptivo($Web, $Apartado, ['name'=>'mostrar_contenedor_'.$i,'title'=>Language('show-or-hide-section')]); ?>
-				</section>
-				<details>
-					<summary><?= Language('expand') ?></summary>
-					<details>
-						<summary><?= Language('settings') ?></summary>
-						<section class="flex flex-column gap-4">
-							<section class="flex flex-between">
-								<div class="">
-									<?= pSelect(['title'=>Language('container-type'),  'option' => [
-										'components' => Language('components'),
-										'normal' => Language('normal'),
-										'header' => Language('header'),
-										'header-bar' => Language('header-bar'),
-										'sidebar' => Language('sidebar'),
-										'open-content' => Language('open-content'),
-										'main-header' => Language('main-header'),
-										'main' => Language('main'),
-										'main-footer' => Language('main-footer'),
-										'aside' => Language('aside'),
-										'article' => Language('article'),
-										'close-content' => Language('close-content'),
-										'footer' => Language('footer'),
-										'copyright' => Language('copyright')
-										], 'name' => "tipo_contenedor_$i", 'value'=>(isset($Web[$Apartado]['tipo_contenedor_'.$i]) ? trim(htmlspecialchars($Web[$Apartado]['tipo_contenedor_'.$i])) : '')]) ?>
-									<?= pInput(['placeholder' => Language('container-name'),'title'=>Language('container-name'),'name'=>'nombre_contenedor_'.$i,'value'=>(isset($Web[$Apartado]['nombre_contenedor_'.$i]) ? trim(htmlspecialchars($Web[$Apartado]['nombre_contenedor_'.$i])) : '')]); ?>
-									<?= pInput(['placeholder'=>'1','class'=>'form-campo-pequeno','title'=>Language('item-quantity'),'name'=>'cantidad_elementos_contenedor_'.$i,'label'=>false,'texto'=>Language('item-quantity'),'min'=>0,'max'=>99,'type'=>'number','value'=>(isset($Web[$Apartado]['cantidad_elementos_contenedor_'.$i]) ? trim(htmlspecialchars($Web[$Apartado]['cantidad_elementos_contenedor_'.$i])) : 0)]) ?>
-								</div>
-								<?= $render_modal_show_fields($mcplec, $mcplec_array); ?>
-							</section>
-							<section class="flex flex-column gap-4">
-								<?= pTextarea(['title'=>Language('open-container'),'placeholder'=>htmlspecialchars("<aside class=\"aside\">\n  [Return=PageName]"),'name'=>'div_abrir_contenedor_'.$i,'value'=>(isset($Web[$Apartado]['div_abrir_contenedor_'.$i]) ? trim(htmlspecialchars($Web[$Apartado]['div_abrir_contenedor_'.$i])) : '')]) ?>
-								<?= pTextarea(['title'=>Language('close-container'),'placeholder'=>htmlspecialchars("  [View=components/emojis]\n</aside>"),'name'=>'div_cerrar_contenedor_'.$i,'value'=>(isset($Web[$Apartado]['div_cerrar_contenedor_'.$i]) ? trim(htmlspecialchars($Web[$Apartado]['div_cerrar_contenedor_'.$i])) : '')]) ?>
-							</section>
-							<hr>
-						</section>
-					</details>
-					<?php if(isset($Web[$Apartado]['cantidad_elementos_contenedor_'.$i]) && !empty($Web[$Apartado]['cantidad_elementos_contenedor_'.$i])): ?>
-						<?php for($ii = 1; $ii <= $Web[$Apartado]['cantidad_elementos_contenedor_'.$i]; $ii++): $Web[$Apartado]['elemento'] = $ii; ?>
-						<details>
-							<summary><?= !empty($template["nombre_elemento_{$ii}_contenedor_{$i}"]) ? (Language(str_replace([" ", "_"], "-", strtolower($template["nombre_elemento_{$ii}_contenedor_{$i}"]))) ?? $template["nombre_elemento_{$ii}_contenedor_{$i}"]) : Language("element") . " #$ii" ?></summary>
-							<section class="flex flex-column gap-8" style="background-color: rgba(0,0,0,.1); padding: 8px; border-radius: 4px;">
-								<details>
-									<summary><?= Language("settings") ?></summary>
-									<section class="flex flex-between">
-										<?= pCheckboxBotonActivoDesaptivo($Web, $Apartado, ['name'=>"mostrar_elemento_{$ii}_contenedor_{$i}",'title'=>Language('show-or-hide-element')]); ?>
-										<?= pInput(['class' => "flex-1", 'placeholder' => Language('item-name'),'title'=>Language('item-name'),'name'=>"nombre_elemento_{$ii}_contenedor_{$i}",'value'=>(isset($Web[$Apartado]["nombre_elemento_{$ii}_contenedor_{$i}"]) ? trim(htmlspecialchars($Web[$Apartado]["nombre_elemento_{$ii}_contenedor_{$i}"])) : '')]); ?>
-										<?php $mcpeec = "mostrar_campos_para_el_elemento_{$ii}_contenedor_{$i}";
-											$mcpeec_array = !empty($template[$mcpeec]) ? explode(",", $template[$mcpeec]) : [];
-											$mcpeec_isset = isset($template[$mcpeec]);
+	// Input text
+	$content .= $input->Text([
+		"title" => Language("id"),
+		"placeholder" => "id",
+		"name" => "id_template",
+		"value" => $data["id_template"] ?? ""
+	]);
 
-											echo $render_modal_show_fields($mcpeec, $mcplec_array, true, $mcpeec_isset, $mcpeec_array);
-										?>
-									</section>
-								</details>
-								<div class="flex flex-column" <?= (!($mcpeec_isset ? in_array("title", $mcpeec_array) : in_array("title", $mcplec_array)) ? " style=\"display: none;\" hidden" : "") ?>>
-									<?= pInput(['placeholder'=>Language('title'),'title'=>Language('title'),'name'=>'titulo_campos_default_elemento_'.$ii.'_contenedor_'.$i,'value'=>(isset($Web[$Apartado]['titulo_campos_default_elemento_'.$ii.'_contenedor_'.$i]) ? trim(htmlspecialchars($Web[$Apartado]['titulo_campos_default_elemento_'.$ii.'_contenedor_'.$i])) : '')]) ?>
-								</div>
-								<div class="flex flex-column" <?= (!($mcpeec_isset ? in_array("content", $mcpeec_array) : in_array("content", $mcplec_array)) ? " style=\"display: none;\" hidden" : "") ?>>
-									<?= pTextarea(['placeholder'=>Language('content'),'name'=>'contenido_campos_default_elemento_'.$ii.'_contenedor_'.$i,'value'=>(isset($Web[$Apartado]['contenido_campos_default_elemento_'.$ii.'_contenedor_'.$i]) ? trim(htmlspecialchars($Web[$Apartado]['contenido_campos_default_elemento_'.$ii.'_contenedor_'.$i])) : ''),'style'=>'min-height:150px;']) ?>
-								</div>
-								<section class="flex flex-column gap-4" <?= (!($mcpeec_isset ? in_array("container", $mcpeec_array) : in_array("container", $mcplec_array)) ? " style=\"display: none;\" hidden" : "") ?>>
-									<?= pTextarea(['placeholder'=>htmlspecialchars('<div class="">'),'style'=>'width:100%; min-height: 25px;','title'=>Language('open-element-container'),'name'=>'div_abrir_campos_default_elemento_'.$ii.'_contenedor_'.$i,'value'=>(isset($Web[$Apartado]['div_abrir_campos_default_elemento_'.$ii.'_contenedor_'.$i]) ? trim(htmlspecialchars($Web[$Apartado]['div_abrir_campos_default_elemento_'.$ii.'_contenedor_'.$i])) : '')]) ?>
-									<?= pTextarea(['placeholder'=>htmlspecialchars('</div>'),'style'=>'width:100%; min-height: 25px;','title'=>Language('close-element-container'),'name'=>'div_cerrar_campos_default_elemento_'.$ii.'_contenedor_'.$i,'value'=>(isset($Web[$Apartado]['div_cerrar_campos_default_elemento_'.$ii.'_contenedor_'.$i]) ? trim(htmlspecialchars($Web[$Apartado]['div_cerrar_campos_default_elemento_'.$ii.'_contenedor_'.$i])) : '')]) ?>
-									<label class="flex flex-between">
-										<span><?= Language("hidden-tags") ?>:</span>
-										<?= pCheckboxBotonActivoDesaptivo($Web, $Apartado, ['invertir' => true, 'name'=>'ocultar_etiquetas_contenedor_campos_default_elemento_'.$ii.'_contenedor_'.$i,'title'=>Language('hide-or-how-the-element-container-tags')]); ?>
-									</label>
-								</section>
-								<div class="flex flex-column" <?= (!($mcpeec_isset ? in_array("styles", $mcpeec_array) : in_array("styles", $mcplec_array)) ? " style=\"display: none;\" hidden" : "")?>>
-									<?= pTextarea(['placeholder'=>htmlspecialchars(".boton { color: red; background-color: white; }\n.form { padding: 4px; border-radius: 4px; }\n.check:checked { color: white; box-shadow: 0px 0px 1px 1px #2f9; }"),'style'=>'width:100%; min-height:100px;','title'=>'CSS','name'=>'estilos_campos_default_elemento_'.$ii.'_contenedor_'.$i,'value'=>(isset($Web[$Apartado]['estilos_campos_default_elemento_'.$ii.'_contenedor_'.$i]) ? trim(htmlspecialchars($Web[$Apartado]['estilos_campos_default_elemento_'.$ii.'_contenedor_'.$i])) : '')]) ?>
-								</div>
-								<details <?= (!($mcpeec_isset ? in_array("commands", $mcpeec_array) : in_array("commands", $mcplec_array)) ? " style=\"display: none;\" hidden" : "")?>>
-									<summary><?= Language('add-to-this-form') ?><small> ~ <?= Language('beta') ?></small></summary>
-									<section class="flex flex-column">
-									<?= pTextarea(['placeholder'=>htmlspecialchars("[Return=PageName]\n[Form=InputModal name=".'""'."]\n[Form=InputModalQuantity name=".'""'."]\n[Form=InputLink name=".'""'."]\n[Return=LinkNew name=".'""'."]\n[Return=LinkNewAll name=".'""'."]\n[Return=LinkNewAllSession name=".'""'."]\n[Return=LinkNewAllNonSession name=".'""'."]\n[Return=Visits]\n[View=components/emojis]\n[Return=CoreVersion]"),'style'=>'width:100%; min-height:150px;','title'=>Language("commands"),'name'=>'comandos_campos_default_elemento_'.$ii.'_contenedor_'.$i,'value'=>(isset($Web[$Apartado]['comandos_campos_default_elemento_'.$ii.'_contenedor_'.$i]) ? trim(htmlspecialchars($Web[$Apartado]['comandos_campos_default_elemento_'.$ii.'_contenedor_'.$i])) : '')]) ?>
-									</section>
-								</details>
-								<section class="flex flex-column gap-4" <?= (!($mcpeec_isset ? in_array("scripts", $mcpeec_array) : in_array("scripts", $mcplec_array)) ? " style=\"display: none;\" hidden" : "") ?>>
-									<?= isset($Web[$Apartado]['comandos_campos_default_elemento_'.$ii.'_contenedor_'.$i]) && !empty($Web[$Apartado]['comandos_campos_default_elemento_'.$ii.'_contenedor_'.$i]) ? (new Template($Web["template"], $Web))->commands($Web[$Apartado]['comandos_campos_default_elemento_'.$ii.'_contenedor_'.$i], $i, $ii) : '' ?>
-								</section>
-							</section>
-						</details>
-						<?php endfor; ?>
-					<?php endif; ?>
-				</details>
-			</section>
-		</section>
-		<?php endfor; ?>
-	<?php endif; ?>
-	<section class="panel">
-		<section class="form">
-		<?= pInput(['type'=>'submit','class'=>'boton','id'=>'procesa_actualizar','name'=>"procesa_$Apartado",'value'=>!empty($show_use_template) ? Language('use') : Language('update')]) ?>
-		<hr>
-		<?= Daamper::$scripts->xv($Apartado) ?>
-		</section>
-	</section>
-<?php } ?>
+	$content .= $input->Textarea([
+		"title" => Language("template") ?? Language("template"),
+		"placeholder" => secureString("</Template>"),
+		"name" => "content",
+		"value" => $data["content"] ?? "",
+		"rows" => 30
+	]);
 
-<?php
-if(!empty($_GET["clasic-template"])) {
-	echo clasicTemplate($Apartado, $glob_templates, $render);
-} else {
-	echo newTemplate($template, $render, $glob_templates, $show_use_template);
+	$content .= $render->dropdown([
+		"id" => "form-template-components",
+		"title" => "components",
+		"checked" => false,
+		"content" => ""
+	]);
+
+	$content .= $render->dropdown([
+		"id" => "form-template-commands",
+		"title" => "commands",
+		"checked" => false,
+		"content" => ""
+	]);
+
+	// Input submit
+	$content .= $input->submit([
+		"class" => "boton",
+		"name" => "procesa_template",
+		"value" => Language("update"),
+	]);
+
+	$content .= "</div>";
+
+	// Print
+	return $render->dropdown([
+		"id" => "form-config",
+		"title" => "template",
+		"checked" => true,
+		"content" => $content
+	]);
 }
+
+if(isset($_GET["tiny"])){
+	echo tiny($input, $render, $template, $render_templates_links());
+} else {
+	newTemplate($template, $render, $glob_templates, $show_use_template, $render_templates_links());
+}
+
 ?>
 </form>
