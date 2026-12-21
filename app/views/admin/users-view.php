@@ -1,5 +1,6 @@
-<?php
-$data = Daamper::$data->UserAll();
+<?php // It is part of https://github.com/armindeck/daamper
+
+$data = Model::UserAll();
 $formAds = function ($section, $allData, $input, $render) {
 	$content = "<div class=\"flex flex-column gap-4 flex-1\">";
 
@@ -40,11 +41,6 @@ $formAds = function ($section, $allData, $input, $render) {
 		"value" => Language("update"),
 	]);
 
-	$content .= "<hr>";
-
-	// Scripts version
-	$content .= Daamper::$scripts->xv($section);
-
 	$content .= "</div>";
 
 	// Print
@@ -56,6 +52,6 @@ $formAds = function ($section, $allData, $input, $render) {
 	]);
 };
 ?>
-<form method="post" action="process/actions.php">
+<form method="post" action="process/admin.php">
 	<?= $formAds("users", $data, $input, $render) ?>
 </form>
