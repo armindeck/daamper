@@ -49,12 +49,12 @@ $ruta = [
 	['titulo' => 'drafts', 'archivos' => glob(RAIZ . "database/draft/*.json")],
 ];
 
-$visits = Daamper::$data->Read("other/visits") ?? [];
+$visits = Model::Read("other/visits") ?? [];
 
 $list_of_entries = [
-	"load" => Daamper::$data->Read("creator/list-of-entries") ?? [],
+	"load" => Model::Read("creator/list-of-entries") ?? [],
 	"issetGet" => !empty($_GET['cantidad-entradas']),
-	"get" => Daamper::$scripts->normalizar2($_GET['cantidad-entradas'] ?? 0)
+	"get" => secureString($_GET['cantidad-entradas'] ?? 0)
 ];
 $list_of_entries["quantity"] = $list_of_entries["issetGet"] ? $list_of_entries["get"] : (count($list_of_entries["load"]) > 0 ? count($list_of_entries["load"]) : 1);
 
