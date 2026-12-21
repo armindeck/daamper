@@ -57,7 +57,7 @@ $return .= pSelect(['name' => 'tipo', 'texto' => Language('type'), 'title' => La
 if (isset($_SESSION['tmpForm']["archivo"]) && $_SESSION['tmpForm']["archivo"] == 'index.php'){
 	$list_of_entries_text = Language(['creator', 'list-of-entries'], 'dashboard');
 
-	$p = file_exists(RAIZ . "database/creator/list-of-entries.json") ? Daamper::$data->Read("creator/list-of-entries") : [];
+	$p = file_exists(RAIZ . "database/creator/list-of-entries.json") ? Model::Read("creator/list-of-entries") : [];
 	$j = 1;
 	$inputs_lists_of_entries = "";
 	foreach ($p as $key => $value) {
