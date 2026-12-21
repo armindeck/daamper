@@ -1,15 +1,16 @@
-<?php
-$db = Daamper::$data->Config("default")["search"];
-$search = isset($_GET['q']) ? Daamper::$scripts->normalizar2($_GET['q']) : false;
-$search_by = isset($_GET['search-by']) && !empty($_GET['search-by']) && in_array($_GET['search-by'], $db['search-by']) ? Daamper::$scripts->normalizar2($_GET['search-by']) : $db['search-by'][1];
-$search_limit = isset($_GET['search-limit']) && is_numeric($_GET['search-limit']) ? Daamper::$scripts->normalizar2($_GET['search-limit']) : $db['limit'];
+<?php // It is part of https://github.com/armindeck/daamper
+
+$db = Config::$default["search"];
+$search = isset($_GET['q']) ? secureString($_GET['q']) : false;
+$search_by = isset($_GET['search-by']) && !empty($_GET['search-by']) && in_array($_GET['search-by'], $db['search-by']) ? secureString($_GET['search-by']) : $db['search-by'][1];
+$search_limit = isset($_GET['search-limit']) && is_numeric($_GET['search-limit']) ? secureString($_GET['search-limit']) : $db['limit'];
 $hide_images = isset($_GET['hide-images']) && !empty($_GET['hide-images']) ? true : false;
 $hide_path = isset($_GET['hide-path']) && !empty($_GET['hide-path']) ? true : false;
 $hide_title = isset($_GET['hide-title']) && !empty($_GET['hide-title']) ? true : false;
-$page = isset($_GET['page']) && is_numeric($_GET['page']) ? Daamper::$scripts->normalizar2($_GET['page']) : 1;
+$page = isset($_GET['page']) && is_numeric($_GET['page']) ? secureString($_GET['page']) : 1;
 ?>
 <section style="padding: 6px;">
-    <form class="formulario flex-column" style="margin: 0px auto; max-width: 1024px;" action="<?= $Web['directorio'] ?>search<?= $Web['config']['php'] ?>" method="get">
+    <form class="formulario flex-column" style="margin: 0px auto; max-width: 1024px;" action="<?= $Web['directorio'] ?>search<?= $Web['phpex'] ?>" method="get">
         <input class="campo" type="search" name="q" minlength="4" maxlength="255" value="<?= $search ?? '' ?>" placeholder="<?= Language('search') ?>" required>
         <?php $search_options = []; foreach ($db['search-by'] as $buscar){
             $search_options[$buscar] = Language($buscar);
@@ -26,7 +27,6 @@ $page = isset($_GET['page']) && is_numeric($_GET['page']) ? Daamper::$scripts->n
             <?= pCheckboxBoton(["nameidclass" => "hide-path", "texto" => Language("route"), "checked" => $hide_path]) ?>
         </section>
         <input class="boton" type="submit" value="&#xf002 <?= Language('search') ?>">
-        <hr><span style="font-size: 12px;">v<?= Daamper::$version['other']['search']['version'] . ' ' . Daamper::$version['other']['search']['state'] . ' ~ ' . Daamper::$version['other']['search']['updated'] ?></span>
     </form>
 </section>
 <?php if ($search && strlen($search) >= 4): ?>
@@ -38,16 +38,16 @@ $page = isset($_GET['page']) && is_numeric($_GET['page']) ? Daamper::$scripts->n
     $mostrar = [];
     for($i = 0; $i < count($archivos); $i++) {
         if(!in_array(str_replace(".json", "", basename($archivos[$i])), $db["remove"])){
-            $ACR = Daamper::$data->Post(basename($archivos[$i]))["ACR"];
-            $AC = Daamper::$data->Post(basename($archivos[$i]))["AC"];
+            $ACR = Model::Post(basename($archivos[$i]))["ACR"];
+            $AC = Model::Post(basename($archivos[$i]))["AC"];
 
             $continua = true;
             if(in_array(trim($AC["ruta"], "/"), $db["remove-route"])){
                 $continua = false;
             }
             if($continua){
-                if(file_exists(RAIZ . "app/actions/admin/content/global/creators/mod/{$ACR['creador']}.php")){
-                    require RAIZ . "app/actions/admin/content/global/creators/mod/{$ACR['creador']}.php";
+                if(file_exists(RAIZ . "app/global/admin/creators/modify.php")){
+                    require RAIZ . "app/global/admin/creators/modify.php";
                 }
 
                 if ($search_by == 'title') {
@@ -89,14 +89,14 @@ $page = isset($_GET['page']) && is_numeric($_GET['page']) ? Daamper::$scripts->n
         $min = ($page - 1) * $limit;
         $max = $min + $limit;
         for($i = $min; $i < $max; $i++) { if( isset($mostrar[$i]) && file_exists($mostrar[$i])){
-            $ACR = Daamper::$data->Post(basename($mostrar[$i]))["ACR"];
-            $AC = Daamper::$data->Post(basename($mostrar[$i]))["AC"];
+            $ACR = Model::Post(basename($mostrar[$i]))["ACR"];
+            $AC = Model::Post(basename($mostrar[$i]))["AC"];
             
-            if(file_exists(RAIZ . "app/actions/admin/content/global/creators/mod/{$ACR['creador']}.php")){
-                require RAIZ . "app/actions/admin/content/global/creators/mod/{$ACR['creador']}.php";
+            if(file_exists(RAIZ . "app/global/admin/creators/modify.php")){
+                require RAIZ . "app/global/admin/creators/modify.php";
             }
             ?>
-            <a class="boton-2 flex-column" style="<?= !$hide_images ? 'max-width: 350px;' : 'width: 100%;' ?> flex-grow: 1; gap: 10px;" href="<?= str_replace(".php", "", $ACR['db_ruta']) . $Web["config"]["php"] ?>">
+            <a class="boton-2 flex-column" style="<?= !$hide_images ? 'max-width: 350px;' : 'width: 100%;' ?> flex-grow: 1; gap: 10px;" href="<?= str_replace(".php", "", $ACR['db_ruta']) . $Web['phpex'] ?>">
                 <?php if(!$hide_images): ?>
                     <img width="100%" src="<?= $AC['miniatura'] ?>" style="border-radius: 4px;" loading="lazy">
                 <?php endif; ?>
@@ -105,7 +105,7 @@ $page = isset($_GET['page']) && is_numeric($_GET['page']) ? Daamper::$scripts->n
                 <?php endif; ?>
                 <?= !in_array($search_by, ['title', 'title-tags']) && in_array($search_by, $db['search-by']) ? "<p>{$AC[$busca]}</p>" : '' ?>
                 <?php if(!$hide_path): ?>
-                    <section class="t-12" style="margin-top: auto;"><hr><?= str_replace(".php", "", $ACR['db_ruta']) . $Web["config"]["php"] ?></section>
+                    <section class="t-12" style="margin-top: auto;"><hr><?= str_replace(".php", "", $ACR['db_ruta']) . $Web['phpex'] ?></section>
                 <?php endif; ?>
             </a>
     <?php unset($AC); unset($ACR); } } } ?>
