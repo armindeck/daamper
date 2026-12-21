@@ -1,4 +1,4 @@
-<?php if($Web['ruta_completa'] != '../admin/admin.php'): global $AX;
+<?php if($Web['ruta_completa'] != './admin.php'): global $AX;
 if(isset($AX['anuncio']) && !empty($AX['anuncio'])) {
 	echo '<center>';
 	if (isset($Web['ads']['mostrar_anuncio_mensaje_movimiento']) && !empty($Web['ads']['mostrar_anuncio_mensaje_movimiento'])){ ?>
@@ -13,7 +13,7 @@ if(isset($AX['anuncio']) && !empty($AX['anuncio'])) {
 	if (isset($Web['ads']['mostrar_anuncio_mini_banner']) && !empty($Web['ads']['mostrar_anuncio_mini_banner'])) { ?>
 		<div class="anuncio-mini-banner">
 			<a target="_blank" href="<?= $Web['ads']['enlace_anuncio_mini_banner'] ?? '' ?>">
-				<img loading="lazy" src="<?= $Web['config']['https_imagen']; ?><?= $Web['ads']['imagen_anuncio_mini_banner'] ?? '' ?>">
+				<img loading="lazy" src="<?= $Web['directorio']; ?><?= $Web['ads']['imagen_anuncio_mini_banner'] ?? '' ?>">
 			</a>
 		</div>
 		<hr>
