@@ -1,23 +1,19 @@
-<?php
+<?php // It is part of https://github.com/armindeck/daamper
+
 $LISTA_DATOS_POST=[
-	'nombre_web','enlace_web','enlace_web_simple','timezone',
-	'ano_publicada','language','theme', 'color','https_imagen','php','errores',
+	'page_name','page_link','timezone',
+	'page_published','language','theme', 'color', "captcha_public", "captcha_private",'php','errores',
 ];
 
 foreach ($LISTA_DATOS_POST as $key => $value) {
 	if(!isset($_POST[$value])){ $_POST[$value]=''; }
-	$_POST[$value]=Daamper::$scripts->normalizar2($_POST[$value]);
+	$_POST[$value]=secureString($_POST[$value]);
 }
 
-$_POST['enlace_web'] = rtrim($_POST['enlace_web'], '/');
-$_POST['enlace_web_simple'] = str_replace(['https://','http://'], '', $_POST['enlace_web']);
-
-if(!empty($_POST['https_imagen'])){
-	$_POST['https_imagen']=$_POST['enlace_web'].'/';
-}
+$_POST['page_link'] = rtrim($_POST['page_link'], '/');
 
 if(!empty($_POST['php'])){
-	$_POST['php']='.php';
+	$_POST['php'] = '.php';
 }
 
 $DATOS_DEFAULT = true;
