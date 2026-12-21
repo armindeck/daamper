@@ -7,7 +7,7 @@ if (!isset($_POST['reportar']) || !isset($_SESSION['id'])) {
     SendAlert::warning(Language("login-or-do-not-modify-hidden-fields", "alert"), $Web['directorio']);
 }
 
-$lista = ['motivos', 'motivos_texto', 'token-comentario', 'resultado', 'resultado_verificar'];
+$lista = ['motivos', 'motivos_texto', 'token-comentario'];
 foreach ($lista as $key => $value) {
     if (!isset($_POST[$value]) || empty($_POST[$value])) {
         SendAlert::error(Language("fill-all-fields", "alert"), "report" . $Web['phpex']);
@@ -17,9 +17,11 @@ foreach ($lista as $key => $value) {
 
 $ruta = $Web['directorio'] . "report" . $Web['phpex'] . '?r=' . $post['token-comentario'];
 
-if (Daamper::$scripts->SimpleToken($_POST['resultado']) !== $_POST['resultado_verificar']) {
-    SendAlert::warning(Language("incorrect-sum", "alert"), $ruta);
+$captcha = new Captcha(Config::$captcha["public"] ?? "", Config::$captcha["private"] ?? "");
+if(!verify_captcha($captcha)){
+	SendAlert::error(Language('captcha-failed'), $ruta);
 }
+
 $comentarios = [];
 if (file_exists(Model::CommentRoute())){ $comentarios = Model::CommentAll(); }
 if (count($comentarios) <= 0) {
