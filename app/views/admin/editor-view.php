@@ -1,5 +1,6 @@
-<?php
-$file = Daamper::$scripts->normalizar2($_GET["dir"] . ($_GET["crear"] ?? ""));
+<?php // It is part of https://github.com/armindeck/daamper
+
+$file = secureString($_GET["dir"] . ($_GET["crear"] ?? ""));
 $file_exists = file_exists($file);
 $file_content = $file_exists ? file_get_contents($file) : "";
 $file_type = "text";
@@ -28,7 +29,7 @@ $formEditor = function ($section, $allData, $input, $render) use ($Web, $data) {
 		"required" => true,
 	]);
 	
-	$image_list = Daamper::$data->Config("default")["global"]["upload-image"]["support"];
+	$image_list = Config::$default["global"]["upload-image"]["support"];
 	$images = array_map(function ($image){
 		return str_replace("image/", "", $image);
 	}, $image_list);
@@ -93,12 +94,7 @@ $formEditor = function ($section, $allData, $input, $render) use ($Web, $data) {
 
 	$content .= "</form>";
 
-	$content .= "<div class=\"t-center\" style=\"padding: 12px 8px;\">";
-
-	// Scripts version
-	$content .= Daamper::$scripts->xv($section);
-
-	$content .= "</div></div>";
+	$content .= "</div>";
 
 	// Print
 	return $render->dropdown([
