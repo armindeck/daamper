@@ -1,11 +1,12 @@
-<?php
+<?php // It is part of https://github.com/armindeck/daamper
+
 $LISTA_DATOS_POST=[
 	'error_400','error_401','error_403','error_404','error_500','error_503','todo_https','errores'
 ];
 
 $post=[];
 foreach ($LISTA_DATOS_POST as $key => $value) {
-	$post[$value]=Daamper::$scripts->normalizar2($_POST[$value] ?? "");
+	$post[$value]=secureString($_POST[$value] ?? "");
 }
 
 $guardar = '';
