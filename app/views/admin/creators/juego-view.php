@@ -41,7 +41,7 @@
 /* CONEXIÓN CON EL SOFTWARE, SU USO O OTRO TIPO DE MANEJO.                */
 /**************************************************************************/
 
-require RAIZ . "app/actions/admin/content/global/creators/script/juego.php";
+require RAIZ . "app/global/admin/creators/lists.php";
 
 $optional_text = Language("optional");
 $images_text = Language("images");
@@ -74,11 +74,11 @@ foreach (['os' => $lista_os, 'genre' => $lista_generos, 'engine' => $lista_motor
 
 	foreach ($lista as $opcion) {
 		if($key == "os"){
-			$key_option .= pCheckboxBoton(['nameidclass' => $key . "_" . Daamper::$scripts->archivoAceptado($opcion), 'texto' => $opcion]) . ' ';
+			$key_option .= pCheckboxBoton(['nameidclass' => $key . "_" . filenameAccepted($opcion), 'texto' => $opcion]) . ' ';
 		} else {
 			$key_option .= pCheckboxBoton([
-				'name' => $key . "_" . Daamper::$scripts->archivoAceptado($opcion),
-				'id' => $key . "_" . Daamper::$scripts->archivoAceptado($opcion),
+				'name' => $key . "_" . filenameAccepted($opcion),
+				'id' => $key . "_" . filenameAccepted($opcion),
 				'texto' => (Language(["games-tags", $opcion], "global") ?? $opcion)
 			]) . ' ';
 		}
@@ -160,7 +160,7 @@ $return .= <<<HTML
 HTML;
 
 foreach ($lista_os_requisitos as $os) {
-	$os_name = Daamper::$scripts->archivoAceptado($os);
+	$os_name = filenameAccepted($os);
 	if (isset($_SESSION['tmpForm']['os_' . $os_name]) && !empty($_SESSION['tmpForm']['os_' . $os_name])) {
 		$mostrar_requisitos = true;
 		break;
@@ -172,7 +172,7 @@ if (isset($mostrar_requisitos)):
 		$value_title = $value == "minimo" ? $minimum_requirements_text : $recommended_requirements_text;
 		$os_zone_requeriments = "";
 		foreach ($lista_os_requisitos as $os):
-			$os_name = Daamper::$scripts->archivoAceptado($os);
+			$os_name = filenameAccepted($os);
 			if (isset($_SESSION['tmpForm']["os_{$os_name}"]) && !empty($_SESSION['tmpForm']["os_{$os_name}"])):
 				$os_zone_requeriments .= "<details class=\"sub_container\">";
 					$os_zone_requeriments .= "<summary>$os</summary>";
@@ -198,8 +198,9 @@ if (isset($mostrar_requisitos)):
 	endforeach;
 endif;
 
+$download_zone = "";
 foreach ($lista_os as $os):
-	$os_name = Daamper::$scripts->archivoAceptado($os);
+	$os_name = filenameAccepted($os);
 	if (isset($_SESSION['tmpForm']["os_{$os_name}"]) && !empty($_SESSION['tmpForm']["os_{$os_name}"])):
 	$download_zone .= "<details class=\"sub_container\">".
 		"<summary>$os</summary>".
@@ -213,7 +214,7 @@ foreach ($lista_os as $os):
 						pSelect(['name' => "descarga_peso_{$i_local}_{$os_name}_mb_or_gb", 'label' => false, 'texto' => 'MB o GB', 'option' => ['MB', 'GB']]) .
 					"</section>".
 					"<section class=\"flex gap-4\">".
-						pSelect(['name' => "descarga_servidor_{$i_local}_{$os_name}", 'label' => false, 'texto' => Language('server'), 'option' => Daamper::$data->Read('creator/default')['server']['downloads'] ?? []]) .
+						pSelect(['name' => "descarga_servidor_{$i_local}_{$os_name}", 'label' => false, 'texto' => Language('server'), 'option' => Model::Read('creator/default')['server']['downloads'] ?? []]) .
 						pInput(['name' => "descarga_enlace_directo_{$i_local}_{$os_name}", 'type' => 'url', 'placeholder' => Language('link'), 'label' => false, 'texto' => Language('link')]) .
 						pInput(['name' => "descarga_enlace_acortado_{$i_local}_{$os_name}", 'type' => 'url', 'placeholder' => Language('shortened-link'), 'label' => false, 'texto' => Language('shortened-link')]) .
 					"</section>".
