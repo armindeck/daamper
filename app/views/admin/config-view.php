@@ -1,9 +1,10 @@
-<?php
-$data = Daamper::$data->Config();
+<?php // It is part of https://github.com/armindeck/daamper
+
+$data = Model::Config();
 $formConfig = function ($section, $allData, $input, $render) use ($Web) {
 	$data = $allData[$section] ?? [];
-	$languages = Daamper::$data->Read('config/language')['global']['languages-options'][(isset($_SESSION['tmp']['language']) ? $_SESSION['tmp']['language'] : Daamper::$config['language'])] ?? [];
-	$timezones = Daamper::$data->Read("config/timezone") ?? [];
+	$languages = Config::$language['global']['languages-options'][(isset($_SESSION['tmp']['language']) ? $_SESSION['tmp']['language'] : Daamper::$config['language'])] ?? [];
+	$timezones = Config::$timezone ?? [];
 	// Convert timezones to associative array with key => value (value and value)
 	$timezones = !empty($timezones) ? array_combine(array_values($timezones), array_values($timezones)) : [];
 
@@ -23,33 +24,33 @@ $formConfig = function ($section, $allData, $input, $render) use ($Web) {
 		$colors[$base] = $base;
 	}
 
-	$content = "<div class=\"flex flex-column gap-4 flex-1\">";
+	$content = "<div class=\"flex flex-column gap-10 flex-1\">";
 
 	// Input page name
 	$content .= $input->labelText([
 		"label_content" => Language("page-name"),
-		"label_class" => "flex flex-between items-center flex-column-mobil",
+		"label_class" => "flex flex-column gap-10",
 		"title" => Language("page-name"),
 		"placeholder" => Language("page-name"),
-		"name" => "nombre_web",
-		"value" => $data['nombre_web'] ?? "",
+		"name" => "page_name",
+		"value" => $data['page_name'] ?? "",
 	]);
 
 	// Input page link
 	$content .= $input->labelText([
 		"label_content" => Language("page-link"),
-		"label_class" => "flex flex-between items-center flex-column-mobil",
+		"label_class" => "flex flex-column gap-10",
 		"title" => Language("page-link"),
 		"placeholder" => Language("page-link"),
-		"name" => "enlace_web",
+		"name" => "page_link",
 		"type" => "url",
-		"value" => $data['enlace_web'] ?? ""
+		"value" => $data['page_link'] ?? ""
 	]);
 
 	// Input selected timezone
 	$content .= $input->labelSelect([
 		"label_content" => Language("time-zone"),
-		"label_class" => "flex flex-between items-center flex-column-mobil",
+		"label_class" => "flex flex-column gap-10",
 		"title" => Language("time-zone"),
 		"name" => "timezone",
 		"selected" => $data['timezone'] ?? "",
@@ -59,19 +60,19 @@ $formConfig = function ($section, $allData, $input, $render) use ($Web) {
 	// Input year of page publication
 	$content .= $input->labelText([
 		"label_content" => Language("year-of-page-publication"),
-		"label_class" => "flex flex-between items-center flex-column-mobil",
+		"label_class" => "flex flex-column gap-10",
 		"title" => Language("year-of-page-publication"),
 		"placeholder" => Language("year-of-page-publication"),
-		"name" => "ano_publicada",
+		"name" => "page_published",
 		"type" => "number",
 		"min" => 1969,
-		"value" => $data['ano_publicada'] ?? ""
+		"value" => $data['page_published'] ?? ""
 	]);
 
 	// Input selected language
 	$content .= $input->labelSelect([
 		"label_content" => Language("language"),
-		"label_class" => "flex flex-between items-center flex-column-mobil",
+		"label_class" => "flex flex-column gap-10",
 		"title" => Language("language"),
 		"name" => "language",
 		"selected" => $data['language'] ?? "",
@@ -81,7 +82,7 @@ $formConfig = function ($section, $allData, $input, $render) use ($Web) {
 	// Input selected template
 	$content .= $input->labelSelect([
 		"label_content" => Language("theme"),
-		"label_class" => "flex flex-between items-center flex-column-mobil",
+		"label_class" => "flex flex-column gap-10",
 		"title" => Language("theme"),
 		"name" => "theme",
 		"selected" => $data['theme'] ?? "",
@@ -91,27 +92,43 @@ $formConfig = function ($section, $allData, $input, $render) use ($Web) {
 	// Input selected color
 	$content .= $input->labelSelect([
 		"label_content" => Language("default-color"),
-		"label_class" => "flex flex-between items-center flex-column-mobil",
+		"label_class" => "flex flex-column gap-10",
 		"title" => Language("default-color"),
 		"name" => "color",
 		"selected" => $data['color'] ?? "",
 		"option" => $colors ?? [],
 	]);
+	
+	// Input captcha key public
+	$content .= $input->labelText([
+		"label_content" => Language("captcha-key-public"),
+		"label_class" => "flex flex-column gap-10",
+		"title" => Language("captcha-key-public"),
+		"placeholder" => Language("captcha-key-public"),
+		"name" => "captcha_public",
+		"value" => $data['captcha_public'] ?? "",
+	]);
+	
+	// Input captcha key private
+	$showCaptchaKey = htmlspecialchars(Language("show"), ENT_QUOTES, "UTF-8");
+	$hideCaptchaKey = htmlspecialchars(Language("hide"), ENT_QUOTES, "UTF-8");
+	$content .= '<div class="flex flex-between gap-4" style="align-items: end;">';
+	$content .= $input->labelText([
+		"label_content" => Language("captcha-key-private"),
+		"label_class" => "flex flex-column gap-10 flex-1",
+		"label_style" => "width: 100%;",
+		"title" => Language("captcha-key-private"),
+		"placeholder" => Language("captcha-key-private"),
+		"name" => "captcha_private",
+		"id" => "captcha_private",
+		"label_for" => "captcha_private",
+		"value" => $data['captcha_private'] ?? "",
+		"type" => "password"
+	]);
+	$content .= '<button type="button" class="boton-2" id="toggle-captcha-private" aria-controls="captcha_private" aria-pressed="false" data-show-label="' . $showCaptchaKey . '" data-hide-label="' . $hideCaptchaKey . '">' . $showCaptchaKey . '</button>';
+	$content .= "</div>";
 
 	$content .= "<hr>";
-
-	// Input enable https image
-	$content .= $input->labelSelect([
-		"label_content" => Language("use-internal-image"),
-		"label_class" => "flex flex-between items-center flex-column-mobil",
-		"title" => Language("use-internal-image"),
-		"name" => "https_imagen",
-		"selected" => !empty($data['https_imagen']) && $data['https_imagen'] == $data["enlace_web"] . '/' ? 1 : 0,
-		"option" => [
-			"" => Language("no"),
-			1 => Language("yes"),
-		],
-	]);
 
 	// Input enable php extension
 	$content .= $input->labelSelect([
@@ -141,20 +158,13 @@ $formConfig = function ($section, $allData, $input, $render) use ($Web) {
 		],
 	]);
 
-	$content .= "<hr>";
-
 	// Input submit
 	$content .= $input->submit([
 		"class" => "boton",
 		"name" => "procesa_" . $section,
 		"value" => Language("update"),
 	]);
-
-	$content .= "<hr>";
-
-	// Scripts version
-	$content .= Daamper::$scripts->xv($section);
-
+    
 	$content .= "</div>";
 
 	// Print
@@ -179,13 +189,13 @@ $formHtaccess = function ($section, $allData, $input, $render) {
 
 	$enable_list = ['todo_https' => 'ssl-https', 'errores' => 'errors'];
 
-	$content = "<div class=\"flex flex-column gap-4 flex-1\">";
+	$content = "<div class=\"flex flex-column gap-10 flex-1\">";
 
 	foreach ($lista_errores as $key => $value) {
 		// Input links
 		$content .= $input->labelText([
 			"label_content" => $key . " - " . Language($value),
-			"label_class" => "flex flex-between items-center flex-column-mobil",
+			"label_class" => "flex flex-column gap-10",
 			"title" => Language($value),
 			"placeholder" => "https://.com/{$key}",
 			"name" => "error_{$key}",
@@ -220,12 +230,7 @@ $formHtaccess = function ($section, $allData, $input, $render) {
 		"name" => "procesa_" . $section,
 		"value" => Language("update"),
 	]);
-
-	$content .= "<hr>";
-
-	// Scripts version
-	$content .= Daamper::$scripts->xv($section);
-
+    
 	$content .= "</div>";
 
 	// Print
@@ -238,9 +243,18 @@ $formHtaccess = function ($section, $allData, $input, $render) {
 };
 ?>
 
-<form method="post" action="process/actions.php">
+<form method="post" action="process/admin.php">
 	<?= $formConfig("config", $data, $input, $render) ?>
 </form>
-<form method="post" action="process/actions.php">
+<form method="post" action="process/admin.php">
 	<?= $formHtaccess("htaccess", $data, $input, $render) ?>
 </form>
+<script>
+document.getElementById("toggle-captcha-private").addEventListener("click", function () {
+	const input = document.getElementById(this.getAttribute("aria-controls"));
+	const showing = input.type === "password";
+	input.type = showing ? "text" : "password";
+	this.textContent = showing ? this.dataset.hideLabel : this.dataset.showLabel;
+	this.setAttribute("aria-pressed", showing ? "true" : "false");
+});
+</script>
