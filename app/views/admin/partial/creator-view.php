@@ -79,7 +79,7 @@ ob_start();
 require RAIZ . 'app/views/components/commands-view.php';
 $commands_view = "<div class=\"sub_container\">" . ob_get_clean() . "</div>";
 
-$return;
+$return = (string) "";
 
 require RAIZ . $Creator["creator_route_file"];
 
@@ -100,9 +100,6 @@ $return .= <<<HTML
     <button type="submit" name="refrescar" value="true" class="boton-2"><i class="fas fa-sync-alt"></i> $refresh_text</button>
     <button type="submit" name="mostrar" value="true" class="boton"><i class="fas fa-eye"></i> $show_text</button>
 </section>
-<hr>
 HTML;
-
-$return .= Daamper::$scripts->xv("creator");
 
 return $return;
