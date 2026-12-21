@@ -1,61 +1,18 @@
-<?php
-$data = Daamper::$data->Config();
+<?php // It is part of https://github.com/armindeck/daamper
+
+$data = Model::Config();
 $formAds = function ($section, $allData, $input, $render) use ($Web) {
 	$data = $allData[$section] ?? [];
-
-	$content = "<div class=\"flex flex-column gap-4 flex-1\">";
-
-	// Message
-	$content .= "<p>" . Language("update-messages-and-announcements") . "<p><hr>";
-
+	
 	// Files accept
-	$support = Daamper::$data->Read("config/default")["admin"]["upload-image"]["support"] ?? [];
+	$support = Config::$default["admin"]["upload-image"]["support"] ?? [];
 	$accept  = implode(",", $support); // Array to string
 	$accept  = str_replace("image/", "", $accept); // Replace
 
 	// Search images
 	$images = Daamper::$scripts->readDirectory("assets/img/", ["files" => $accept ?? "", "show" => "route|basename", "extension" => "true|true"]);
 
-	// Text links
-	$content .= "<strong>" . Language("links") . ":</strong>";
-
-	foreach ([
-		["title" => "moving-message", "name" => "enlace_anuncio_mensaje_movimiento"],
-		["title" => "long-image", "name" => "enlace_anuncio_mini_banner"],
-		["title" => "aside-thumbnail", "name" => "enlace_anuncio_miniatura_article"],
-	] as $key => $value) {
-		// Input links
-		$content .= $input->labelText([
-			"label_content" => Language($value["title"]),
-			"label_class" => "flex flex-between items-center flex-column-mobil",
-			"title" => Language($value["title"]),
-			"placeholder" => "https://.com",
-			"name" => $value["name"],
-			"value" => $data[$value["name"]] ?? "",
-			"type" => "url",
-		]);
-	}
-
-	// Text images
-	$content .= "<hr><strong>" . Language("images") . ":</strong>";
-
-	foreach ([
-		["title" => "long-image", "name" => "imagen_anuncio_mini_banner"],
-		["title" => "aside-thumbnail", "name" => "imagen_anuncio_miniatura_article"],
-	] as $key => $value) {
-		// Input selected images
-		$content .= $input->labelSelect([
-			"label_content" => Language($value["title"]),
-			"label_class" => "flex flex-between items-center flex-column-mobil",
-			"title" => Language($value["title"]),
-			"name" => $value["name"],
-			"selected" => $data[$value["name"]] ?? "",
-			"option" => $images ?? [],
-		]);
-	}
-
-	// Text images
-	$content .= "<hr><strong>" . Language("moving-message") . ":</strong>";
+	$content = "<div class=\"flex flex-column gap-4 flex-1\">";
 
 	// Textarea moving message
 	$content .= $input->textarea([
@@ -66,29 +23,91 @@ $formAds = function ($section, $allData, $input, $render) use ($Web) {
 		"rows" => 4
 	]);
 
-	// Text show
-	$content .= "<hr><strong>" . Language("show") . ":</strong>";
+	// Input link
+	$content .= $input->Text([
+		"title" => Language("link"),
+		"placeholder" => "https://.com",
+		"name" => "enlace_anuncio_mensaje_movimiento",
+		"value" => $data["enlace_anuncio_mensaje_movimiento"] ?? "",
+		"type" => "url",
+	]);
 
-	foreach ([
-		["title" => "moving-message", "name" => "mostrar_anuncio_mensaje_movimiento"],
-		["title" => "long-image", "name" => "mostrar_anuncio_mini_banner"],
-		["title" => "aside-thumbnail", "name" => "mostrar_anuncio_miniatura_article"],
-	] as $key => $value) {
-		// Input enable
-		$content .= $input->labelSelect([
-			"label_content" => Language($value["title"]),
-			"label_class" => "flex flex-between items-center flex-column-mobil",
-			"title" => Language($value["title"]),
-			"name" => $value["name"],
-			"selected" => !empty($data[$value["name"]]) ? 1 : 0,
-			"option" => [
-				"" => Language("no"),
-				1 => Language("yes"),
-			],
-		]);
-	}
+	// Show or hidden
+	$content .= $input->Select([
+		"title" => Language("show-or-hide"),
+		"name" => "mostrar_anuncio_mensaje_movimiento",
+		"selected" => !empty($data["mostrar_anuncio_mensaje_movimiento"]) ? 1 : 0,
+		"option" => [
+			"" => Language("hidden"),
+			1 => Language("show"),
+		],
+	]);
 
 	$content .= "<hr>";
+
+	// Banner
+	$content .= "<strong>" . Language("banner") . "</strong>";
+
+	// Select image
+	$content .= $input->Select([
+		"title" => Language("banner"),
+		"name" => "imagen_anuncio_mini_banner",
+		"selected" => $data["imagen_anuncio_mini_banner"] ?? "",
+		"option" => $images ?? [],
+	]);
+
+	// Input link
+	$content .= $input->Text([
+		"title" => Language("link"),
+		"placeholder" => "https://.com",
+		"name" => "enlace_anuncio_mini_banner",
+		"value" => $data["enlace_anuncio_mini_banner"] ?? "",
+		"type" => "url",
+	]);
+
+	// Show or hidden
+	$content .= $input->Select([
+		"title" => Language("show-or-hide"),
+		"name" => "mostrar_anuncio_mini_banner",
+		"selected" => !empty($data["mostrar_anuncio_mini_banner"]) ? 1 : 0,
+		"option" => [
+			"" => Language("hidden"),
+			1 => Language("show"),
+		],
+	]);
+
+	$content .= "<hr>";
+
+	// Thumbnail
+	$content .= "<strong>" . Language("thumbnail") . "</strong>";
+
+	// Select image
+	$content .= $input->Select([
+		"title" => Language("banner"),
+		"name" => "imagen_anuncio_miniatura_article",
+		"selected" => $data["imagen_anuncio_miniatura_article"] ?? "",
+		"option" => $images ?? [],
+	]);
+
+	// Input link
+	$content .= $input->Text([
+		"title" => Language("link"),
+		"placeholder" => "https://.com",
+		"name" => "enlace_anuncio_miniatura_article",
+		"value" => $data["enlace_anuncio_miniatura_article"] ?? "",
+		"type" => "url",
+	]);
+
+	// Show or hidden
+	$content .= $input->Select([
+		"title" => Language("show-or-hide"),
+		"name" => "mostrar_anuncio_miniatura_article",
+		"selected" => !empty($data["mostrar_anuncio_miniatura_article"]) ? 1 : 0,
+		"option" => [
+			"" => Language("hidden"),
+			1 => Language("show"),
+		],
+	]);
 
 	// Input submit
 	$content .= $input->submit([
@@ -96,11 +115,6 @@ $formAds = function ($section, $allData, $input, $render) use ($Web) {
 		"name" => "procesa_" . $section,
 		"value" => Language("update"),
 	]);
-
-	$content .= "<hr>";
-
-	// Scripts version
-	$content .= Daamper::$scripts->xv($section);
 
 	$content .= "</div>";
 
@@ -113,6 +127,6 @@ $formAds = function ($section, $allData, $input, $render) use ($Web) {
 	]);
 };
 ?>
-<form method="post" action="process/actions.php">
+<form method="post" action="process/admin.php">
 	<?= $formAds("ads", $data, $input, $render) ?>
 </form>
