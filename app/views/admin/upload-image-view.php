@@ -1,4 +1,5 @@
-<?php
+<?php // It is part of https://github.com/armindeck/daamper
+
 $formUploadImage = function ($section, $allData, $input, $render) {
 	$data = $allData[$section] ?? [];
 	$lista_inputs = [
@@ -6,19 +7,17 @@ $formUploadImage = function ($section, $allData, $input, $render) {
 		["type" => "text", "name" => "imagen_nombre", "required" => false, "label_content" => Language('name') . ' ('.Language('optional').')']
 	];
 
-	$content = "<div class=\"flex flex-column gap-4 flex-1\">";
+	$content = "<div class=\"flex flex-column gap-10 flex-1\">";
 	$content .= "<p>". Language(['upload-image', 'recommended'], 'dashboard', ['value' => '<a target="_blank" rel="nofollow" href="https://tinypng.com/">TinyPNG</a>']) ."</p><hr>";
 
 	foreach ($lista_inputs as $key => $value) {
 		// Input links
 		$content .= $input->labelText(array_merge($value, [
-			"label_class" => "flex flex-between items-center flex-column-mobil",
+			"label_class" => "flex flex-column gap-10",
 			"title" => $value['label_content'],
 			"placeholder" => Language(['upload-image', 'image-name'], 'dashboard'),
 		]));
 	}
-
-	$content .= "<hr>";
 
 	// Input submit
 	$content .= $input->submit([
@@ -26,11 +25,6 @@ $formUploadImage = function ($section, $allData, $input, $render) {
 		"name" => "procesa_" . $section,
 		"value" => Language("upload-image"),
 	]);
-
-	$content .= "<hr>";
-
-	// Scripts version
-	$content .= Daamper::$scripts->xv($section);
 
 	$content .= "</div>";
 
@@ -44,6 +38,6 @@ $formUploadImage = function ($section, $allData, $input, $render) {
 };
 ?>
 
-<form method="post" action="process/actions.php" enctype="multipart/form-data">
+<form method="post" action="process/admin.php" enctype="multipart/form-data">
 	<?= $formUploadImage("upload-image", [], $input, $render) ?>
 </form>
