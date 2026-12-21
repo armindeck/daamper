@@ -1,4 +1,6 @@
-<?php /* Commands
+<?php // It is part of https://github.com/armindeck/daamper
+
+/* Commands
 CMD (Commands)
 	cmd[version]; → 0.0.0 | Versión actual
 	cmd[state]; → Stable | Estado actual
@@ -13,25 +15,25 @@ CMD (Commands)
 	cmd[directory_image_complete]; → https://.com/assets/img/ | ./assets/img/ | Se mostrara el directorio/enlace de la pagina con el directorio de las imagenes. 
 */
 global $Web;
-$commands = Daamper::$data->Config("commands");
+$commands = Model::Config("commands");
 
 $text_social = "";
-foreach (Daamper::$info["social-networks"] as $key => $value) {
+foreach (Core::$info["social-networks"] as $key => $value) {
 	$text_social .= "link-external[{$value['link']}]/[icon[{$value['icono']}]icon; {$value['name']}]link; ";
 }
 
 $cmd = [
-	"cmd[version];" => Daamper::$version["core"]["version"],
-	"cmd[state];" => Daamper::$version["core"]["state"],
-	"cmd[updated];" => Daamper::$version["core"]["updated"],
-	"cmd[created];" => Daamper::$version["core"]["created"],
-	"cmd[license];" => file_exists(RAIZ . "license.txt") ? str_replace("\n", "<br>", file_get_contents(RAIZ . "LICENSE.txt")) : Daamper::$version["core"]["license"],
-	"cmd[creator];" => Daamper::$info["author"],
-	"cmd[creator-page-name];" => Daamper::$info["author-page-name"],
-	"cmd[creator-page-link];" => Daamper::$info["author-page-url"],
+	"cmd[version];" => Core::$version,
+	"cmd[state];" => Core::$state,
+	"cmd[updated];" => Core::$updated,
+	"cmd[created];" => Core::$created,
+	"cmd[license];" => str_replace("\n", "<br>", Core::$license),
+	"cmd[creator];" => Core::$creator_name,
+	"cmd[creator-page-name];" => Core::$info["author-page-name"],
+	"cmd[creator-page-link];" => Core::$info["author-page-url"],
 	"cmd[creator-social-networks];" => strtr($text_social, $commands),
 	"cmd[directory];" => $Web["directorio"],
-	"cmd[directory_image_complete];" => (isset($Web['config']['https_imagen']) ? $Web['config']['https_imagen'] : '') . 'assets/img/'
+	"cmd[directory_image_complete];" => $Web['directorio'] . 'assets/img/'
 ];
 
 foreach (array_merge($commands, $cmd) as $key => $value) {
