@@ -1,1 +1,0 @@
-<?php require_once "../../app/actions/admin/creator.php";
