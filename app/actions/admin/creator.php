@@ -412,6 +412,6 @@ unset($ACR_CARGADO);
 unset($AC_CARGA);
 unset($LISTA_ACR);
 $_SESSION['creador-key-hidden'] = $_SESSION['tmpForm'];
-require RAIZ . Daamper::viewsPath();
+echo commands(view("layout", return: true), $page_data);
 endif;
 ?>
