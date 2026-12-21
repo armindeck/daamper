@@ -1,6 +1,6 @@
 <?php global $AXR, $AX;
 if(
-	$Web['ruta_completa'] != '../../admin/process/creator.php' &&
+	$Web['ruta_completa'] != '../process/admin-creator.php' &&
 	isset($_SESSION['tmpForm']['instance_destroy'])
 	){
 		unset($_SESSION['tmpForm']);
@@ -12,11 +12,11 @@ Daamper::views("main/auth");
 Daamper::views("main/perfil");
 Daamper::views("main/reportar");
 Ruta(null, "./search.php", fn () => Daamper::views("main/search"));
-if($Web['ruta_completa'] == '../admin/admin.php'){
+if($Web['ruta_completa'] == './admin.php'){
 	Daamper::views("main/admin");
 }
 
-if($Web['ruta_completa'] != '../../admin/process/creator.php'){
+if($Web['ruta_completa'] != '../process/admin-creator.php'){
 	/* Error x1 ~ admin/procesa/creator.php */
 	/* Error se resetea el contenido de los formularios */
 	unset($_SESSION['tmpForm']);
