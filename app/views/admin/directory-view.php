@@ -1,4 +1,6 @@
-<?php $Section = "directory";
+<?php // It is part of https://github.com/armindeck/daamper
+
+$Section = "directory";
 
 $parent_directory = $Web["directorio"];
 $get_route = (!empty($_GET["dir"]) ? str_replace(["../", "./"], "", htmlspecialchars($_GET["dir"])) : "");
@@ -17,7 +19,7 @@ $back_route = !empty($count_explode_get_route) ? $parent_directory . (count($bac
 
 // Images
 $support_image = [];
-foreach (Daamper::$data->Config("default")["global"]["upload-image"]["support"] as $key => $value) {
+foreach (Config::$default["global"]["upload-image"]["support"] as $key => $value) {
 	$support_image[] = str_replace("image/", "", $value);
 }
 
@@ -147,7 +149,7 @@ HTML;
 
 $content .= count($images) ? $extruct_image_content : "";
 
-$content .= "<hr><div class=\"flex flex-between gap-1\"><small><i class=\"fas fa-folder\"></i> ". (count($folder)) ."<span style=\"margin-right: 8px;\"></span> <i class=\"fas fa-file-code\"></i> ". (count($files))."<span style=\"margin-right: 8px;\"></span> <i class=\"fas fa-image\"></i> ". (count($images)) ."</small><small>" . Daamper::$scripts->xv($Section) ."</small></div>";
+$content .= "<hr><div class=\"flex flex-between gap-1\"><small><i class=\"fas fa-folder\"></i> ". (count($folder)) ."<span style=\"margin-right: 8px;\"></span> <i class=\"fas fa-file-code\"></i> ". (count($files))."<span style=\"margin-right: 8px;\"></span> <i class=\"fas fa-image\"></i> ". (count($images)) ."</small></div>";
 
 ?>
 
