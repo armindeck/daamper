@@ -493,6 +493,14 @@
 		"show-in-the-list": {"es": "Mostrar en el listado", "en": "Show in the list", "jp": "リストに表示"},
 		"show-it-as-new": {"es": "Mostrarlo como nuevo", "en": "Show it as new", "jp": "新着として表示"},
 		"remove-it-from-the-list": {"es": "Quitarlo del listado", "en": "Remove it from the list", "jp": "リストから削除"},
+		"captcha-failed": {"es": "Captcha fallido", "en": "Captcha failed", "jp": "キャプチャ失敗"},
+		"captcha-success": {"es": "Captcha exitoso", "en": "Captcha successful", "jp": "キャプチャ成功"},
+		"captcha": {"es": "Captcha", "en": "Captcha", "jp": "キャプチャ"},
+		"captcha-key-public": {"es": "Clave pública de Captcha", "en": "Public Captcha key", "jp": "キャプチャ公開キー"},
+		"captcha-key-private": {"es": "Clave privada de Captcha", "en": "Private Captcha key", "jp": "キャプチャ秘密キー"},
+		"captcha-is-required": {"es": "Captcha es requerido", "en": "Captcha is required", "jp": "キャプチャが必要です"},
+		"changelog": {"es": "Registro de cambios", "en": "Changelog", "jp": "変更履歴"},
+		"date": {"es": "Fecha", "en": "Date", "jp": "日付"},
 		"categories-tags": {
 			"action": {"es": "Acción", "en": "Action", "jp": "アクション"},
 			"martial-arts": {"es": "Artes Marciales", "en": "Martial Arts", "jp": "マーシャルアーツ"},
@@ -935,7 +943,7 @@
 				"jp": "管理パネルにアクセスする"
 			}
 		},
-		"admin-admin": {
+		"admin": {
 			"title": {
 				"es": "Panel administrativo",
 				"en": "Admin Panel",
