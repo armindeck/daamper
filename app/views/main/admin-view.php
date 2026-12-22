@@ -1,12 +1,12 @@
 <?php // Dashboard
 use Core\Render;
 $render = new Render;
-$data = Daamper::$data->Config("admin"); // Data
+$data = Config::$admin; // Data
 $user_rol = strtolower($_SESSION["rol"]); // Rol
 $rules = $data["rules"] ?? []; // Roles
 
 // Capture section
-$ap = !empty($_GET["ap"]) ? Daamper::$scripts->normalizar2($_GET["ap"]) : "";
+$ap = !empty($_GET["ap"]) ? secureString($_GET["ap"]) : "";
 
 // Wellcome
 $wellcome = (string) empty($ap) ? "<h3>" . Language("wellcome-dashboard") . "</h3><br><p>" . Language("wellcome-dashboard-text") . "</p><hr>" : "";
@@ -61,7 +61,7 @@ if (isset($rules[$user_rol]) && in_array($ap, $rules[$user_rol]) && file_exists(
     "select_false_or_true" => [Language("no"), Language("yes")],
     "accordion" => [
       "type" => "form",
-      "parent_tags" => 'method="post" action="process/actions.php"',
+      "parent_tags" => 'method="post" action="process/admin.php"',
       "after_class" => "mr-y-16",
       "checked" => true,
       "before_content" => '<nav class="flex-column gap-4">',
@@ -72,7 +72,7 @@ if (isset($rules[$user_rol]) && in_array($ap, $rules[$user_rol]) && file_exists(
   echo "<hr>";
   echo "<div class=\"flex flex-column gap-8\" style=\"max-width: 920px; padding: 8px; margin: auto;\">";
   //require_once $view;
-  Daamper::view("admin/$ap", ["input" => $Form, "render" => $render, "admin_contruct" => $admin_contruct]);
+  view("admin/$ap", ["input" => $Form, "render" => $render, "admin_contruct" => $admin_contruct, "Web" => $Web]);
   echo "</div>";
 }
 ?>
