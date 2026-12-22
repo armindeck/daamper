@@ -49,7 +49,7 @@ if (!isset($_GET['view']) || isset($_GET['view']) && in_array($_GET['view'], ['m
 			<small class="ruta">
 				<a href="<?= $Web['directorio']; ?>"><i class="fas fa-inicio"></i> <?= Language('home') ?></a> >
 				<a href="<?= $Web['directorio'].$AX['ruta_referencia'] ?>"><?= str_replace('/', '', ucfirst($AX['ruta_referencia'])) ?></a> >
-				<a href="<?= $Web['directorio'].$AX['ruta_referencia'].Daamper::$scripts->quitarEPHP($AX['archivo_referencia']).$Web['config']['php'] ?>"><?= $AX['titulo_normal'] ?></a> >
+				<a href="<?= $Web['directorio'].$AX['ruta_referencia'].rmPHPextension($AX['archivo_referencia']).$Web['phpex'] ?>"><?= $AX['titulo_normal'] ?></a> >
 				<?= $AX['titulo'] ?>
 			</small>
 			<h2><?= $AX['titulo']; ?></h2>
@@ -73,13 +73,13 @@ if (!isset($_GET['view']) || isset($_GET['view']) && in_array($_GET['view'], ['m
 						$file .= ".php";
 
 						if (file_exists($file)) { ?>
-							<a class="boton t-14" href="<?= str_replace(".php", "", $file) . ($Web['config']['php'] ?? '') ?>">
+							<a class="boton t-14" href="<?= str_replace(".php", "", $file) . ($Web['phpex'] ?? '') ?>">
 								<?= !$Mm ? '<i class="fas fa-chevron-circle-left"></i> '.Language('previous') : Language('next').' <i class="fas fa-chevron-circle-right"></i>' ?>
 							</a>
 						<?php }
 					} ?>
 				<?= BotonMinMax() ?>
-				<a class="boton t-14" href="<?= $Web['directorio'].$AX['ruta_referencia'].Daamper::$scripts->quitarEPHP($AX['archivo_referencia']).$Web['config']['php'] ?>"><i class="fas fa-bars"></i> <?= Language('list') ?></a>
+				<a class="boton t-14" href="<?= $Web['directorio'].$AX['ruta_referencia'].rmPHPextension($AX['archivo_referencia']).$Web['phpex'] ?>"><i class="fas fa-bars"></i> <?= Language('list') ?></a>
 				<?= BotonMinMax(true) ?>
 				</div>
 				<input type="checkbox" id="check-boton" hidden>
@@ -104,7 +104,7 @@ if (!isset($_GET['view']) || isset($_GET['view']) && in_array($_GET['view'], ['m
 		</main>
 		<footer><?php FormComentario() ?></footer>
 	</section>
-	<?php $default = Daamper::$data->Config("default")["entries"]["anime_mirando"]["ads"] ?? []; ?>
+	<?php $default = Config::$default["entries"]["anime_mirando"]["ads"] ?? []; ?>
 	<?php if(!empty($default["ads-show"])): ?>
 	<article>
 		<?php if(!empty($default["title-show"])): ?>
@@ -115,7 +115,7 @@ if (!isset($_GET['view']) || isset($_GET['view']) && in_array($_GET['view'], ['m
 		</section>
 		<?php endif; ?>
 		<?php if(!empty($default["iframe-show"])): ?>
-		<?= (new Template($Web["template"], $Web))->commands('[Return=Iframe height="890px" src="'.($default["link-iframe"]).'" get="view~main&tema~'.($_SESSION['tmp']['color'] ?? $Web["config"]["color"] ?? 'light').'"]', 0, 0) ?>
+		<?= (new Template($Web["template"], $Web))->commands('[Return=Iframe height="890px" src="'.($default["link-iframe"]).'" get="view~main&tema~'.($_SESSION['tmp']['color'] ?? $Web["config"]["color"] ?? 'dark').'"]', 0, 0) ?>
 		<?php endif; ?>
 	</article>
 	<?php endif; ?>
