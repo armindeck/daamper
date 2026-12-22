@@ -4,7 +4,7 @@
 	$archivo_publicaciones = empty($archivo_publicaciones) ? "posts" : $archivo_publicaciones;
 	$archivo_publicaciones = "database/post/entries/" . str_replace([".php", ".json"], "", $archivo_publicaciones) . ".json";
 	if (file_exists(RAIZ . $archivo_publicaciones)) {
-		$lista_publicaciones = Daamper::$data->Read($archivo_publicaciones) ?? [];
+		$lista_publicaciones = Model::Read($archivo_publicaciones) ?? [];
 		if (!empty($lista_publicaciones)) {
 			$titulos = empty($ruta) ? $titulo['titulo'] : $titulo['titulo-alternativo'];
 			echo '<hr>';
@@ -16,10 +16,11 @@
 				$archivo_json = str_replace(".php", "", $archivo) . ".json";
 				$archivo_db = "database/post/$archivo_json";
 				if (file_exists(RAIZ . $archivo_db)) {
-					$ACR = Daamper::$data->Read($archivo_db)["ACR"];
-					$AC = Daamper::$data->Read($archivo_db)["AC"];
+					$read = Model::Read($archivo_db);
+					$ACR = $read["ACR"];
+					$AC = $read["AC"];
 					if ($tipo == 'normal'): ?>
-						<a href="<?= $Web['directorio'] . $AC['ruta'] . str_replace(array('index', '.php'), '', $AC['archivo']) . (basename($AC['archivo']) == 'index.php' ? '' : $Web['config']['php']); ?>">
+						<a href="<?= $Web['directorio'] . $AC['ruta'] . str_replace(array('index', '.php'), '', $AC['archivo']) . (basename($AC['archivo']) == 'index.php' ? '' : $Web['phpex']); ?>">
 							<div class="con-entrada">
 								<div class="catalogo">
 									<p><?= isset($AC['catalogo']) ? $AC['catalogo'] : ($AC['episodio'] ?? ''); ?></p>
@@ -29,7 +30,7 @@
 								</div>
 								<div class="texto">
 									<p><?php if (isset($AC['referencia']) && !empty($AC['referencia'])) {
-											$AC = Daamper::$data->Post($AC['referencia'])["AC"];
+											$AC = Model::Post($AC['referencia'])["AC"];
 										} ?>
 										<?= $AC['titulo'] ?? ''; ?></p>
 								</div>
@@ -38,9 +39,9 @@
 					<?php endif; ?>
 					<?php if ($tipo == 'poster'): ?>
 						<div class="elemento">
-							<a href="<?= $Web['directorio'] . $AC['ruta'] . Daamper::$scripts->quitarEPHP($AC['archivo']) . $Web['config']['php'] ?>">
+							<a href="<?= $Web['directorio'] . $AC['ruta'] . rmPHPextension($AC['archivo']) . $Web['phpex'] ?>">
 								<div class="imagen">
-									<img loading="lazy" src="<?= ImagenesACX($AC, $Web['directorio'] . Daamper::imgPath('logo.png')) ?>" alt="<?= Language('poster-of', 'global', ['value' => $AC['titulo']]) . ' - ' . ($Web['config']['nombre_web'] ?? '') ?>">
+									<img loading="lazy" src="<?= ImagenesACX($AC, $Web['directorio'] . imgPath('logo.png')) ?>" alt="<?= Language('poster-of', 'global', ['value' => $AC['titulo']]) . ' - ' . ($Web['config']['page_name'] ?? '') ?>">
 								</div>
 								<p><?= $AC['titulo'] ?></p>
 							</a>
