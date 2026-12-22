@@ -1,7 +1,7 @@
 <?php if (substr($Web['ruta'], 0, 2) == 'p/'):
 	$usuario = str_replace(".php", "", basename($Web['ruta']));
-	if(!empty(Daamper::$data->UserByUser($usuario))){
-		$idUsuario = Daamper::$data->UserByUser($usuario)["id"];
+	if(!empty(Model::UserByUser($usuario))){
+		$idUsuario = Model::UserByUser($usuario)["id"];
 	}
 
 	function AlertaMensaje(string $string){
@@ -12,7 +12,7 @@
 		return AlertaMensaje(Language('user-not-exist-value', 'alert', ['value' => $usuario]));
 	}
 	
-	$usuario = Daamper::$data->UserByID($idUsuario);
+	$usuario = Model::UserByID($idUsuario);
 
 	if ($usuario['estado'] != 'publico') {
 		return AlertaMensaje(Language('user-suspended-deleted', 'alert'));
@@ -20,9 +20,9 @@
 ?>
 <section class="perfil">
 	<center>
-	<?= isset($_SESSION['id']) && $_SESSION['id'] == $idUsuario ? '<a href="'.$Web['directorio'].'auth/config'.$Web['config']['php'].'?up=change-avatar">' : '' ?>
-	<img loading="lazy" src="<?= $Web['directorio'] . (file_exists($Web['directorio'].Daamper::imgPath('avatar/'.($usuario['usuario']).'.jpg')) ? Daamper::imgPath('avatar/'.($usuario['usuario']).'.jpg') : Daamper::imgPath('avatar-profile.png')) ?>">
-	<?= isset($_SESSION['id']) && $_SESSION['id'] == $idUsuario ? '</a>' : '' ?>
+	<?= isset($_SESSION['id']) && $_SESSION['id'] == $idUsuario ? '<!--<a href="'.$Web['directorio'].'auth/config'.$Web['phpex'].'?up=change-avatar">-->' : '' ?>
+	<img loading="lazy" src="<?= $Web['directorio'] . (file_exists($Web['directorio'].imgPath('avatar/'.($usuario['usuario']).'.jpg')) ? imgPath('avatar/'.($usuario['usuario']).'.jpg') : imgPath('avatar-profile.png')) ?>">
+	<?= isset($_SESSION['id']) && $_SESSION['id'] == $idUsuario ? '<!--</a>-->' : '' ?>
 	</center>
 	<div class="info">
 		<center>
@@ -32,7 +32,7 @@
 			</p><br>
 			<table border="1">
 				<?php
-					$default = Daamper::$data->Config("default")["auth"]["update-data"];
+					$default = Config::$default["auth"]["update-data"];
 					foreach ([
 						Language('user') => 'usuario',
 						Language('social-network') => 'red_social',
@@ -49,7 +49,7 @@
 					}
 				?>
 			</table>
-			<?= isset($_SESSION['id']) && $_SESSION['id'] == $usuario['id'] ? '<div style="margin-top:8px;"><a class="boton-2" href="'.$Web['directorio'].'auth/config'.$Web['config']['php'].'">'.('<i class="fas fa-cog"></i> ').Language('settings').'</a></div>' : '' ?>
+			<?= isset($_SESSION['id']) && $_SESSION['id'] == $usuario['id'] ? '<div style="margin-top:8px;"><a class="boton-2" href="'.$Web['directorio'].'auth/config'.$Web['phpex'].'">'.('<i class="fas fa-cog"></i> ').Language('settings').'</a></div>' : '' ?>
 		</center>
 	</div>
 </section>
