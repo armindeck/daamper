@@ -12,7 +12,7 @@ return [
 		$ruta = empty($Web['phpex']) ? str_replace('.php', '', $ruta) : $ruta; // Quitar .php o no
 		return $ruta;
 	},
-	"page_favicon" => $Web["directorio"] . Daamper::imgPath('logo.png'),
+	"page_favicon" => $Web["directorio"] . imgPath('favicon.png'),
 	"page_keywords" => ($AX['meta_etiquetas'] ?? '') . ', '.(Config::$config["page_name"] ?? '').', '.str_replace(["https://", "http://"], "", Config::$config["page_link"] ?? '').', '.(Config::$config["page_link"] ?? ''),
 	"page_css" => '<style type="text/css">' . "\n" . readFilePath('assets/css/global.css">') . "\n" . readFilePath('assets/css/'.($Web["config"]["theme"] ?? '').'">') . "\n</style>\n",
 	"page_scripts" => !empty(Config::$scripts["enable"]) ? (Config::$scripts["content"] ?? "") . "\n" : "",
