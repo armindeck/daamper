@@ -84,7 +84,7 @@ require_once RAIZ . 'app/scripts/lib/MarkdownExtra.php';
 		<?php endif; unset($isset_banner); ?>
 		<div class="media-lista">
 			<aside class="izq-content">
-				<img class="poster" loading="lazy" src="<?= ImagenesACX($AX, false, ['poster', 'poster_url']) ?>" title="<?= Language('poster-of', 'global', ['value' => $AX['titulo_normal']]).' - '.$Web['config']['nombre_web']; ?>" alt="<?= Language('poster-of', 'global', ['value' => $AX['titulo_normal']]).' - '.$Web['config']['nombre_web']; ?>">
+				<img class="poster" loading="lazy" src="<?= ImagenesACX($AX, false, ['poster', 'poster_url']) ?>" title="<?= Language('poster-of', 'global', ['value' => $AX['titulo_normal']]).' - '.$Web['config']['page_name']; ?>" alt="<?= Language('poster-of', 'global', ['value' => $AX['titulo_normal']]).' - '.$Web['config']['page_name']; ?>">
 				<div class="opciones">
 					<div style="text-align: center;">
 						<a class="boton2 t-12" href="#"><i class="fas fa-thumbs-up"></i> <?= Language('like') ?></a>
@@ -110,9 +110,9 @@ require_once RAIZ . 'app/scripts/lib/MarkdownExtra.php';
 							Language('completed') => ["name" => "Terminado"]
 							] as $key => $item) {
 							if (!is_string($key)) {
-								$key_name = Daamper::$scripts->archivoAceptado($item);
+								$key_name = filenameAccepted($item);
 							} else {
-								$key_name = Daamper::$scripts->archivoAceptado((isset($item['name']) ? $item['name'] : $key));
+								$key_name = filenameAccepted((isset($item['name']) ? $item['name'] : $key));
 							}
 							if (isset($AX[$key_name]) && !empty($AX[$key_name])) {
 								echo "<li>";
@@ -127,9 +127,9 @@ require_once RAIZ . 'app/scripts/lib/MarkdownExtra.php';
 						} ?>
 					</ul>
 				</details>
-				<?php require RAIZ . "app/actions/admin/content/global/creators/script/juego.php"; ?>
+				<?php require RAIZ . "app/global/admin/creators/lists.php"; ?>
 				<?php foreach ($lista_os_requisitos as $os) {
-					$os_name = Daamper::$scripts->archivoAceptado($os);
+					$os_name = filenameAccepted($os);
 					if (isset($AX['os_'.$os_name]) && !empty($AX['os_'.$os_name])){
 						$mostrar_requisitos = true; break;
 					}
@@ -139,10 +139,10 @@ require_once RAIZ . 'app/scripts/lib/MarkdownExtra.php';
 						<summary><?= Language($value == 'minimo' ? 'minimum-requirements' : 'recommended-requirements') ?></summary>
 						<section>
 							<section style="margin-bottom: 4px;">
-								<?php foreach ($lista_os_requisitos as $os){ $os_name = Daamper::$scripts->archivoAceptado($os);
+								<?php foreach ($lista_os_requisitos as $os){ $os_name = filenameAccepted($os);
 								if (isset($AX['os_'.$os_name]) && !empty($AX['os_'.$os_name])){ ?>
 								<details><summary><?= $os ?></summary><section><ul>
-									<?php foreach (['versión', 'procesador', 'targeta_grafica', 'ram', 'ram_mb_or_gb', 'espacio', 'espacio_mb_or_gb'] as $valor){ $valor_name = Daamper::$scripts->archivoAceptado($valor);
+									<?php foreach (['versión', 'procesador', 'targeta_grafica', 'ram', 'ram_mb_or_gb', 'espacio', 'espacio_mb_or_gb'] as $valor){ $valor_name = filenameAccepted($valor);
 									 if(isset($AX["requisito_{$value}_os_{$os_name}_{$valor_name}"]) && !empty(($AX["requisito_{$value}_os_{$os_name}_{$valor_name}"]))) {
 									 	if(!in_array($valor_name, ['ram_mb_or_gb', 'peso_mb_or_gb', 'espacio_mb_or_gb'])) {
 										 	echo "<li>".(Language($valor == 'versión' ? 'version' : ($valor == 'procesador' ? 'processor' : ($valor == 'targeta_grafica' ? 'graphics-card' : ($valor == 'espacio' ? 'storage' : 'ram'))))).": ". $AX["requisito_{$value}_os_{$os_name}_{$valor_name}"];
@@ -170,8 +170,8 @@ require_once RAIZ . 'app/scripts/lib/MarkdownExtra.php';
 					<summary class="t-14"><?= Language('genres') ?></summary>
 					<section>
 						<?php foreach ($lista_generos as $key => $value) {
-							if(isset($AX["genre_".Daamper::$scripts->archivoAceptado($value)]) &&
-								!empty($AX["genre_".Daamper::$scripts->archivoAceptado($value)])
+							if(isset($AX["genre_".filenameAccepted($value)]) &&
+								!empty($AX["genre_".filenameAccepted(
 							){
 								echo '<a class="boton-2 t-14 boton-mini" href="#">'.(Language(["games-tags", $value], "global") ?? $value).'</a>';
 							}
@@ -182,8 +182,8 @@ require_once RAIZ . 'app/scripts/lib/MarkdownExtra.php';
 					<summary class="t-14"><?= Language('operating-systems') ?></summary>
 					<section>
 						<?php foreach ($lista_os as $key => $value) {
-							if(isset($AX["os_".Daamper::$scripts->archivoAceptado($value)]) &&
-								!empty($AX["os_".Daamper::$scripts->archivoAceptado($value)])
+							if(isset($AX["os_".filenameAccepted(
+								!empty($AX["os_".filenameAccepted($value)])
 							){
 								echo '<a class="boton-2 t-14 boton-mini" href="#">'.($value).'</a>';
 							}
@@ -195,8 +195,8 @@ require_once RAIZ . 'app/scripts/lib/MarkdownExtra.php';
 					<summary class="t-14"><?= Language('engines') ?></summary>
 					<section>
 						<?php foreach ($lista_motores as $key => $value) {
-							if(isset($AX["engine_".Daamper::$scripts->archivoAceptado($value)]) &&
-								!empty($AX["engine_".Daamper::$scripts->archivoAceptado($value)])
+							if(isset($AX["engine_".filenameAccepted($value)]) &&
+								!empty($AX["engine_".filenameAccepted($value)])
 							){
 								echo '<a class="boton-2 t-14 boton-mini" href="#">'.(Language(["game-engine", $value], "global") ?? $value).'</a>';
 							}
@@ -209,7 +209,7 @@ require_once RAIZ . 'app/scripts/lib/MarkdownExtra.php';
 				<section class="gallery">
 					<?php for ($i = 1; $i <= $AX['galeria_cantidad'] ?? 1; $i++) { ?>
 					<div class="imagen">
-						<img loading="lazy" src="<?= ImagenesACX($AX, false, ["galeria_{$i}", "galeria_{$i}_url"]) ?>" title="<?= Language('image-of', 'global', ['value' => $AX['titulo_normal']]).' - '.$Web['config']['nombre_web']; ?>">
+						<img loading="lazy" src="<?= ImagenesACX($AX, false, ["galeria_{$i}", "galeria_{$i}_url"]) ?>" title="<?= Language('image-of', 'global', ['value' => $AX['titulo_normal']]).' - '.$Web['config']['page_name']; ?>">
 					</div>
 					<?php } ?>
 				</section>
@@ -225,7 +225,7 @@ require_once RAIZ . 'app/scripts/lib/MarkdownExtra.php';
 		<section class="con">
 			<details open><summary><?= Language('download-zone') ?></summary>
 				<section>
-					<?php foreach ($lista_os as $os){ $os_name = Daamper::$scripts->archivoAceptado($os);
+					<?php foreach ($lista_os as $os){ $os_name = filenameAccepted($os);
 						if (isset($AX['os_'.$os_name]) && !empty($AX['os_'.$os_name])){ ?>
 						<details><summary><?= $os ?></summary><section>
 							<?php if (isset($AX["descarga_cantidad_os_{$os_name}"]) && !empty($AX["descarga_cantidad_os_{$os_name}"])){
