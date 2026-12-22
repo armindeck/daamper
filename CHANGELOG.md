@@ -1,7 +1,26 @@
 # Changelog
 Descubre las nuevas novedades de daamper!
 
-## [0.3.10 Stable] - 25/09/2026
+## [4.0.0 Dev] - 21/12/2026
+
+- Impremente un captcha en la sección de autenticación, comentar y reportar comentario.
+- Cambios internos a gran escala, optimización y mejor ordenamiento de archivos.
+- La sección **template** en el admin ahora guardara un solo archivo segun el nombre junto a los scripts
+- La sección de cambiar avatar esta deshabilitada por temas de seguridad, traere un selector de avatares
+- Quite todas las versiones extras de los formularios del panel, solo estara visible la versión del nucleo
+- Cambios sencillos en los estilos de la pagina
+- La sección informacion del panel fue optimizada y ahora se puede ver el registro de cambios
+- En la sección de configuración del panel agregue dos nuevos campos para las llaves del captcha
+- La sección de scripts del panel fue recortada a un solo campo
+- Correciones de bugs en el renderizado de las vistas
+- Mejora en el renderizado de la plantilla
+- En el apartado de plantilla quite el formulario clasico, ademas agregue uno nuevo para un nuevo tipo de plantillas
+- Cambie el nombre de las imagenes:
+  - miniatura.png -> thumbnail.png
+  - logo.png -> favicon.png
+  - anuncio.png -> ads-banner.png
+
+## [0.3.10 - 3.10.0 Stable] - 25/09/2026
 
 Versión de mantenimiento enfocada en reforzar la seguridad y dejar la configuración de acceso más limpia y controlada.
 
@@ -241,7 +260,7 @@ Archivo corregido: [`auth`](./app/actions/public/auth.php)
 -   Cuando cambien el avatar automáticamente los mandara al perfil.
 -   Los dos procesa de imágenes fueron unido en uno solo con un componente [uploade-image](./app/actions/components/upload-image.php)
 -   Se movio el avatar_default.png de img/avatar/ a [img/avatar-profile.png](./assets/img/avatar-profile.png)
--   Antes el apartado plantilla tenía un procesa, pero ahora se usará el mismo de los otros apartados → [actions](./admin/process/actions.php).
+-   Antes el apartado plantilla tenía un procesa, pero ahora se usará el mismo de los otros apartados → [actions](./admin/process/admin.php).
 -   El sistema de comentarios funciona con la nueva base de datos y tiene verificación de comentarios para evitar spam.
 -   Se agrego una nueva función para las sumas y desde el archivo [default](./database/config/default.json) puede ser modificado el mínimo, máximo, además la mínima y máxima cantidad en los inputs.
 -   Los estilos que estaban en la view de blog fueron movidos a [global.css](./assets/css/global.css).
