@@ -1,18 +1,18 @@
-<?php function Comentario($value){ global $Web; $usu = Daamper::$data->UserAll() ?? []; ?>
+<?php function Comentario($value){ global $Web; $usu = Model::UserAll() ?? []; ?>
 <?php if (empty($value['id_comentario']) && $value['estado'] == 'publico' && $Web['ruta'] != 'report.php'): ?>
 <input type="checkbox" class="responder-comentario" id="responder-comentario-<?= Daamper::$scripts->SimpleToken($value['id']) ?>" hidden>
 <?php endif; ?>
-<div id="<?= Daamper::$scripts->SimpleToken($value['id']) ?>" class="form comentarios <?= $value["estado"] != "publico" && $Web["ruta_completa"] == "../admin/admin.php" ? "comment-alert" : '' ?>"<?= !empty($value['id_comentario']) ? ' style="width: 95%; max-width: 800px;"' : '' ?>>
-    <?php if ($value['estado'] == 'publico' || in_array($value['estado'], ['publico', 'revision']) && $Web["ruta_completa"] == "../admin/admin.php"){ ?>
+<div id="<?= Daamper::$scripts->SimpleToken($value['id']) ?>" class="form comentarios <?= $value["estado"] != "publico" && $Web["ruta_completa"] == "./admin.php" ? "comment-alert" : '' ?>"<?= !empty($value['id_comentario']) ? ' style="width: 95%; max-width: 800px;"' : '' ?>>
+    <?php if ($value['estado'] == 'publico' || in_array($value['estado'], ['publico', 'revision']) && $Web["ruta_completa"] == "./admin.php"){ ?>
     <header>
         <div>
-        <?= !empty($value['id_usuario']) ? '<a href="'. $Web['directorio'] .'p/'. $usu[$value['id_usuario']]['usuario'] . $Web['config']['php'] .'">' : '' ?>
+        <?= !empty($value['id_usuario']) ? '<a href="'. $Web['directorio'] .'p/'. $usu[$value['id_usuario']]['usuario'] . $Web['phpex'] .'">' : '' ?>
         <img loading="lazy" width="25" style="border-radius: 50%;" src="<?php
             if (!empty($value['id_usuario'])) {
-                echo file_exists($Web['directorio'] . Daamper::imgPath('avatar/' . $usu[$value['id_usuario']]['usuario'] . '.jpg')) ?
-                    $Web['directorio'] . Daamper::imgPath('avatar/' . $usu[$value['id_usuario']]['usuario'] . '.jpg') :
-                    $Web['directorio'] . Daamper::imgPath('avatar-profile.png');
-            } else { echo $Web['directorio'] . Daamper::imgPath('avatar-profile.png'); }
+                echo file_exists($Web['directorio'] . imgPath('avatar/' . $usu[$value['id_usuario']]['usuario'] . '.jpg')) ?
+                    $Web['directorio'] . imgPath('avatar/' . $usu[$value['id_usuario']]['usuario'] . '.jpg') :
+                    $Web['directorio'] . imgPath('avatar-profile.png');
+            } else { echo $Web['directorio'] . imgPath('avatar-profile.png'); }
         ?>">
         <strong>
             <?= !empty($value['id_usuario']) ? $usu[$value['id_usuario']]['nombre'] : $value['apodo'] ?>
@@ -22,7 +22,7 @@
         <span style="font-size: 12px; font-style: italic;"> ~ <?= str_replace('/', '-', $value['fecha']) ?></span>
         </div>
         <?php if ($Web['ruta'] != 'report.php') { ?>
-        <form method="post" action="<?= $Web['directorio'] ?>process/reaction.php<?= $Web['ruta_completa'] == '../admin/admin.php' ? '?sub-ruta=admin-comments' : '' ?>">
+        <form method="post" action="<?= $Web['directorio'] ?>process/reaction.php<?= $Web['ruta_completa'] == './admin.php' ? '?sub-ruta=admin-comments' : '' ?>">
             <?= pInput(['type' => 'hidden', 'placeholder' => 'Token', 'name' => 'token-comentario', 'value' =>  Daamper::$scripts->SimpleToken($value['id']), 'minlength' => '4', 'maxlength' => 30, 'required' => true, 'des_session' => true]) ?>
             <?php
             foreach (['me_gusta' => 'thumbs-up', 'no_me_gusta' => 'thumbs-down'] as $item => $item_value) {
@@ -52,7 +52,7 @@
         $username = $matches[1];
         foreach ($usu as $usuario) {
             if ($usuario['usuario'] === $username) {
-                return "<a target='_blank' href='{$Web['directorio']}p/$username{$Web['config']['php']}'>@$username</a>";
+                return "<a target='_blank' href='{$Web['directorio']}p/$username{$Web['phpex']}'>@$username</a>";
             }
         }
         return "@$username";
@@ -85,7 +85,7 @@
         <?php if (!isset($_GET['view'])){ ?><label for="responder-comentario-<?= Daamper::$scripts->SimpleToken($value['id']) ?>"><?= Language('reply') ?></label><?php } else { echo '<span></span>'; } ?>
         <?php } else { echo '<label></label>'; } ?>
         <?php if ($Web['ruta'] != 'report.php') { ?>
-        <a target="_blank" href="<?= $Web['directorio'] . 'report' . $Web['config']['php'] . '?r=' . Daamper::$scripts->SimpleToken($value['id']); ?>"><?= Language('report') ?></a>
+        <a target="_blank" href="<?= $Web['directorio'] . 'report' . $Web['phpex'] . '?r=' . Daamper::$scripts->SimpleToken($value['id']); ?>"><?= Language('report') ?></a>
         <?php } ?>
     </footer>
     <?php } elseif ($value['estado'] == 'revision') {
@@ -93,9 +93,9 @@
     } else {
         echo '<p>'.Language('comment-deleted', 'form').'</p>';
     } ?>
-    <?php if ($Web["ruta_completa"] == "../admin/admin.php"): ?>
+    <?php if ($Web["ruta_completa"] == "./admin.php"): ?>
         <hr>
-        <form action="<?= $Web["directorio"] ?>admin/process/actions.php" method="post" class="flex-between">
+        <form action="<?= $Web["directorio"] ?>process/admin.php" method="post" class="flex-between">
             <input type="hidden" name="id_comentario" value="<?= Daamper::$scripts->hash($value["ruta"], $value["comentario"], $value["id"]) ?>" required>
             <label><span><?= Language("status") ?>:</span>
                 <select name="estado_comentario">
