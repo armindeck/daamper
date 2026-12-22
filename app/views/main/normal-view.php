@@ -55,14 +55,14 @@ if (!isset($_GET['view']) || isset($_GET['view']) && in_array($_GET['view'], ['m
       if (in_array(strtolower($AX['tipo']), ['blog', 'normal-blog'])) {
 				$data = [
 					"id_publicador" => $AXR["id_publicador"] ?? "",
-					"fecha_publicado" => $AXR["fecha_publicado"] ?? Daamper::$scripts->fecha_hora(),
+					"fecha_publicado" => $AXR["fecha_publicado"] ?? datetime(),
 					"fecha_modificado" => $AXR["fecha_modificado"] ?? "",
 					"tipo" => strtolower($AX["tipo"] ?? ""),
 					"titulo" => $AX["titulo"] ?? "",
 					"contenido" => $AX["contenido"] ?? "",
 					"miniatura" => $AX["miniatura"] ?? "",
 					"fragmento" => $AX["fragmento"] ?? "",
-					"user_data" => !empty($AXR["id_publicador"]) ? (Daamper::$data->UserAll()[$AXR["id_publicador"]] ?? null) : null
+					"user_data" => !empty($AXR["id_publicador"]) ? (Model::UserAll()[$AXR["id_publicador"]] ?? null) : null
 				];
 				Daamper::view("main/blog", $data);
 			} else {
@@ -77,7 +77,7 @@ if (!isset($_GET['view']) || isset($_GET['view']) && in_array($_GET['view'], ['m
 	# LISTA DE ENTRADAS
   if ($AX['archivo'] == 'index.php' && file_exists(__DIR__."/../components/list-of-entries-view.php")) {
     require_once __DIR__."/../components/list-of-entries-view.php";
-    $lista = file_exists(RAIZ . "database/creator/list-of-entries.json") ? Daamper::$data->Read("creator/list-of-entries") : [];
+    $lista = file_exists(RAIZ . "database/creator/list-of-entries.json") ? Model::Read("creator/list-of-entries") : [];
     $mostrar = [];
     $posicion = [];
     $poster = [];
