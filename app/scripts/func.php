@@ -254,6 +254,17 @@ function commands(string $string, array $data): string {
   return $st;
 }
 
+function retrieveDataUsingDataTheme(string $urlCss, bool $all = false) : array {
+  $css = file_get_contents($urlCss);
+  preg_match_all('/\[data-theme="([^"]+)"\]/', $css, $matches);
+
+  if(!$all && !empty($matches)){
+    $matches = $matches[1];
+  }
+
+  return $matches ?? [];
+}
+
 // Paths
 function globalPath(string $file = "global"): string { return "app/global/{$file}.php"; }
 function contentPath(string $file = "content"): string { return "app/content/{$file}.php"; }
