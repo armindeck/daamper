@@ -1,9 +1,9 @@
 <?php // It is part of https://github.com/armindeck/daamper
 
-$data = Model::Config();
+$data = Config::all();
 $formConfig = function ($section, $allData, $input, $render) use ($Web) {
 	$data = $allData[$section] ?? [];
-	$languages = Config::$language['global']['languages-options'][(isset($_SESSION['tmp']['language']) ? $_SESSION['tmp']['language'] : Daamper::$config['language'])] ?? [];
+	$languages = Config::$language['global']['languages-options'][(isset($_SESSION['tmp']['language']) ? $_SESSION['tmp']['language'] : Config::$config['language'])] ?? [];
 	$timezones = Config::$timezone ?? [];
 	// Convert timezones to associative array with key => value (value and value)
 	$timezones = !empty($timezones) ? array_combine(array_values($timezones), array_values($timezones)) : [];
@@ -13,11 +13,14 @@ $formConfig = function ($section, $allData, $input, $render) use ($Web) {
 	$glob_templates = [];
 	foreach ($glob_templates_files as $template) {
 		$base = basename($template); // with extension
-		$glob_templates[$base] = trim($base, ".css");
+		echo $base;
+		if($base != "global.css"){
+			$glob_templates[$base] = trim($base, ".css");
+		}
 	}
 
 	// Get colors
-	$colors_search = Daamper::$scripts->optenerTemas("{$Web['directorio']}assets/css/{$data["theme"]}");
+	$colors_search = retrieveDataUsingDataTheme("{$Web['directorio']}assets/css/{$data["theme"]}");
 	$colors = [];
 	foreach ($colors_search as $color) {
 		$base = basename($color); // with extension
