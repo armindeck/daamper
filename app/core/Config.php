@@ -27,7 +27,7 @@ class Config{
         self::$template_commands = $template_commands ?? [];
     }
 
-    public function all(): array {
+    public static function all(): array {
         return [
             "config" => self::$config,
             "admin" => self::$admin,
