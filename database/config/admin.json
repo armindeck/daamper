@@ -49,8 +49,7 @@
             "access": {
                 "rules": ["ceo founder"],
                 "files": [
-                    "admin/index",
-                    "admin/admin",
+                    "admin",
                     "auth/login",
                     "auth/register",
                     "auth/config",
