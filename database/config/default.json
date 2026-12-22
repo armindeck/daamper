@@ -33,6 +33,7 @@
       "auth-login",
       "auth-forgot-password",
       "auth-register",
+      "admin",
       "admin-index",
       "admin-admin",
       "p-perfil",
