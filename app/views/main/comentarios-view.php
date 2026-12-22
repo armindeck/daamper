@@ -3,7 +3,7 @@
 <?php
 $file_comentarios = $Web['directorio'] . "database/comment/comment.json";
 $file_comentarios_extras = $Web['directorio'] . "database/comment/extras.json";
-$comentarios = Daamper::$scripts->UnirArrays(Daamper::$data->Comment() ?? [], Daamper::$data->Comment("extras") ?? []) ?? [];
+$comentarios = mergeLists(Model::Comment() ?? [], Model::Comment("extras") ?? []) ?? [];
 
 if (count($comentarios) <= 0) { ?>
     <div class="form" style="text-align: center;"><?= Language('no-comments', 'form') ?></div>
@@ -11,12 +11,12 @@ if (count($comentarios) <= 0) { ?>
     $comentarios_estable = $comentarios;
     $comentarios = isset($_GET['orden_comentarios']) && $_GET['orden_comentarios'] === 'desc' ? array_reverse($comentarios) : $comentarios;
     $cantidad = isset($_GET['cantidad_comentarios']) && is_numeric($_GET['cantidad_comentarios']) && $_GET['cantidad_comentarios'] <= count($comentarios) ?
-        Daamper::$scripts->normalizar2($_GET['cantidad_comentarios']) : count($comentarios);
+        secureString($_GET['cantidad_comentarios']) : count($comentarios);
     if ($comentarios > 10) { ?>
     <?php if (!isset($_GET['view'])): ?>
     <form method="get">
         <section>
-            <?= $Web['ruta_completa'] == '../admin/admin.php' ? "<input name='ap' value='comments' hidden>" : '' ?>
+            <?= $Web['ruta_completa'] == './admin.php' ? "<input name='ap' value='comments' hidden>" : '' ?>
             <label><?= Language('sort-by') ?> <select name="orden_comentarios">
                 <?php foreach (["asc" => "ascending", "desc" => "descending"] as $key => $value) {
                     echo '<option value="'.$key.'" '.(isset($_GET["orden_comentarios"]) && $_GET["orden_comentarios"] == $key ? "selected" : "").'>'. Language($value) .'</option>';
@@ -41,7 +41,7 @@ if (count($comentarios) <= 0) { ?>
     foreach ($comentarios as $key => $value) {
         $sigue_one = false;
         if ($value['ruta'] == $Web['ruta'] && empty($value['id_comentario'])) { $sigue_one = true; } else { $sigue_one = false; }
-        if ($Web['ruta_completa'] == '../admin/admin.php' || isset($_GET['view']) && $value['ruta'] == $Web['ruta']) {
+        if ($Web['ruta_completa'] == './admin.php' || isset($_GET['view']) && $value['ruta'] == $Web['ruta']) {
             $sigue_one = true;
         }
         if ($sigue_one){
@@ -49,14 +49,14 @@ if (count($comentarios) <= 0) { ?>
                 $sigue = $i < $_GET['cantidad_comentarios'] ? true : false;
             }
             if ($sigue) { ?>
-                <?php if(isset($_GET['view']) || $Web['ruta_completa'] == '../admin/admin.php'): ?>
+                <?php if(isset($_GET['view']) || $Web['ruta_completa'] == './admin.php'): ?>
                 <section class="flex-between t-12 mx-4" style="width: 100%; max-width: 800px;">
                     <span><?= Language('route') ?>:</span>
-                    <a target="_blank" href="<?= $Web['directorio'].str_replace(".php", "", $value['ruta']) . $Web['config']['php'] ?>"><?= str_replace(".php", "", $value['ruta']) ?></a>
+                    <a target="_blank" href="<?= $Web['directorio'].str_replace(".php", "", $value['ruta']) . $Web['phpex'] ?>"><?= str_replace(".php", "", $value['ruta']) ?></a>
                 </section>
                 <?php endif; ?>
                 <?= Comentario($value) ?>
-                <?php if ($Web['ruta_completa'] != '../admin/admin.php'): ?>
+                <?php if ($Web['ruta_completa'] != './admin.php'): ?>
                 <details open style="width: 100%; max-width: 800px;" class="mx-4"><summary class="t-14"><?= Language('comments') ?></summary>
                     <section class="panel form-comentarios">
                     <?php foreach ($comentarios_estable as $key2 => $value2) {
