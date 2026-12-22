@@ -2,7 +2,7 @@
   <input type="checkbox" hidden>
   <a><i class="fas fa-fill-drip"></i></a>
   <div class="sub">
-    <nav>
+    <nav class="themes-nav">
       <?php $themes = Daamper::$scripts->optenerTemas("{$Web['directorio']}assets/css/{$Web["config"]["theme"]}");
       foreach ($themes as $theme) {
         $explode = str_replace([" ", "_"], "-", $theme);
