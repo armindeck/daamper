@@ -3,7 +3,7 @@
  Theme URL: https://dbproject.rf.gd/web/daamper
  Author: Armin
  Author URL: https://dbproject.rf.gd
- Version: 0.3.5 - 06.11.2025
+ Version: 3.6.0 - 21.12.2026
 */
 
 /* ----------------------- Global ----------------------- */
@@ -24,7 +24,7 @@ hr {
 .botones a,
 .botones-2 a {
   display: inline-block;
-  padding: 8px;
+  padding: 10px 8px;
   cursor: pointer;
   margin: 2px;
   text-decoration: none;
@@ -78,7 +78,7 @@ hr {
 
 .boton-mini,
 .botones-mini a {
-  padding: 2px 4px;
+  padding: 4px 6px;
 }
 
 .check-boton > span {
@@ -137,7 +137,7 @@ textarea,
 select,
 .campo,
 .text-field {
-  padding: 6px;
+  padding: 10px 6px;
   border: var(--formulario-campo-border);
   border-radius: var(--formulario-campo-border-radius);
   color: var(--formulario-campo-co);
@@ -151,12 +151,12 @@ select,
 
 .campo-mini,
 .text-field-mini {
-  padding: 1px 4px;
+  padding: px 4px;
 }
 
 .text-field-small,
 .text-field-mini-small{
-  font-size: smaller;
+  font-size: small;
 }
 
 input[type="text"]:focus,
@@ -2644,7 +2644,7 @@ a span.icon--right {
   display: flex;
   flex-direction: column;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 12px;
   border: none;
   background-color: transparent;
 }
