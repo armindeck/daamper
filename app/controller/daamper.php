@@ -1,4 +1,5 @@
-<?php // daamper settings
+<?php // It is part of https://github.com/armindeck/daamper
+
 class Daamper{
     public static array $info;
     public static array $version;
@@ -7,15 +8,12 @@ class Daamper{
     public static array $infoversion;
     public static $projectInfo;
     public static $scripts;
-    public static $data;
-    public static $sendAlert;
 
     public static function init(): void{
         self::$info = self::loadData('config/info');
-        self::$version = self::loadData('config/version');
+        self::$version = self::loadData('config/core');
         self::$language = self::loadData('config/language');
         self::$config = self::loadData('config/config')["config"];
-        self::$infoversion = array_merge(self::$info, self::$version['core']);
         self::$projectInfo = new ProjectInfo();
     }
     
@@ -54,7 +52,7 @@ class ProjectInfo {
     public string $nombre;
     public string $enlace;
     public string $creador;
-    public string $creador_nombre_web;
+    public string $creador_page_name;
     public string $creador_enlace;
     public string $github_project_url;
     public int $anio;
@@ -73,11 +71,11 @@ class ProjectInfo {
         $this->creador_enlace = Daamper::$info['author-page-url'] ?? '#';
         $this->github_project_url = Daamper::$info['github-project-url'] ?? '#';
         $this->anio = Daamper::$info['anio'] ?? 2024;
-        $this->version = Daamper::$version['core']['version'] ?? '0.0.0';
-        $this->estado = Daamper::$version['core']['state'] ?? 'Desconocido';
+        $this->version = Daamper::$version['version'] ?? '0.0.0';
+        $this->estado = Daamper::$version['state'] ?? 'Desconocido';
         $this->version_estado = "v" . $this->version . " " . $this->estado;
-        $this->creada = Daamper::$version['core']['created'] ?? 'No disponible';
-        $this->mod = Daamper::$version['core']['updated'] ?? 'No disponible';
+        $this->creada = Daamper::$version['created'] ?? 'No disponible';
+        $this->mod = Daamper::$version['updated'] ?? 'No disponible';
         $this->redes = Daamper::$info['social-networks'] ?? [];
     }
 
